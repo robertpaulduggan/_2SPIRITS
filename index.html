@@ -881,7 +881,7 @@ function render(c,W,ch,clear,rec){
   const E=/music note/.test(Hd.name||'')||(/moon/i.test(Hd.name||'')&&(ch.seed>>>11)%20!==0)?null:get('ears');   /* moons: ears only about 1 in 20 */   /* no ears or horns on music notes */
   if(E){L.push({k:'ears',name:'Ears',img:E.img});
     if(E.kind==='pair')dp('ears',E.img,W/2,hy+hh*(.47+jp(.04)),hw*.98*j(.1),0,false);
-    else{const ew=hw*o.earSize*j(.15),ey=hy+hh*(o.earY+jp(.05)),ex=hw*(o.earX+jp(.03)),t=o.earTilt+jp(.06);dp('ears',E.img,W/2-ex,ey,ew,E.img2?0:-t,false);dp('ears',E.img2||E.img,W/2+ex,ey,ew,E.img2?0:t,!E.img2)}}
+    else{const sock=/sock/i.test(E.name||'')   /* knee high sock ears: half size, tucked further behind the head */,thin=/neon|sketch/i.test(E.name||'')   /* the tall neon and sketch ears: any size from about a third to two thirds of the old size, never full size */,ew=hw*o.earSize*j(.15)*(sock?.5:thin?.35+((ch.seed>>>7)%100)/100*.3:1),ey=hy+hh*(o.earY+jp(.05)),ex=hw*(o.earX+jp(.03))*(sock?.8:1),t=o.earTilt+jp(.06);dp('ears',E.img,W/2-ex,ey,ew,E.img2?0:-t,false);dp('ears',E.img2||E.img,W/2+ex,ey,ew,E.img2?0:t,!E.img2)}}
   if(!ch.nohead){L.push({k:'heads',name:'Head',img:head});if(ch.stk&&ch.eyehead==null){const si=strokeImg(head,ch.stk);dp('heads',si,W/2,hy+hh/2,hw*si.width/head.width,0,false)}else dp('heads',head,W/2,hy+hh/2,hw,0,false)}
   /* some heads keep the face inside their shape: lower and smaller on triangles, inside the disc on suns, on the fat side of moons */
   const FX={eye:[0,.04,.6],triangle:[0,.16,.72],sun:[0,.02,.6],moon:[-.17,.06,.6],quarter:[-.02,.27,.6],eighth:[-.16,.27,.5],sixteenth:[-.16,.27,.5]}[(/(eye|triangle|sun|moon|quarter|eighth|sixteenth)( music note)? head/.exec(ch.nohead?'':Hd.name||'')||[])[1]];
