@@ -965,8 +965,7 @@ function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:5};for(const k in KI
   {const sh=KIT.heads.map((h,i)=>/hot pink/.test(h.name)?i:-1).filter(i=>i>=0),n=KIT.heads.length,last=hist.slice(-24).map(h=>h.ch.heads%n);
    if(sh.length&&Math.random()<.0015){const ok=sh.filter(i=>last.filter(x=>x===i).length<3&&!(cur&&cur.heads%n===i)&&!/square/.test(KIT.heads[i].name));
    if(ok.length)ch.heads=ok[rnd(ok.length)]}
-   /* the hot pink square head on its own: 0.1% of spirits (1 in 1000) */
-   const sq=sh.filter(i=>/square/.test(KIT.heads[i].name));if(sq.length&&Math.random()<.001)ch.heads=sq[rnd(sq.length)]}
+   /* the hot pink square head is retired: Paul removed it */}
   {const n=KIT.heads.length;if(/blue circle/.test((KIT.heads[ch.heads%n]||{}).name||'')&&Math.random()<.75){const rest=KIT.heads.map((h,i)=>i).filter(i=>!/circle|square|triangle|music note|^bevel |pink bear/.test(KIT.heads[i].name));if(rest.length)ch.heads=rest[rnd(rest.length)]}}   /* the plain blue circle shows up a quarter as often */
   /* special heads: beveled green/yellow/purple shapes about 1 in 1500 spirits, music notes about 1 in 60; otherwise they stay out of the normal mix */
   {const n=KIT.heads.length,tag=i=>/music note/.test(KIT.heads[i%n].name)?'note':/^bevel /.test(KIT.heads[i%n].name)?'bevel':/pink bear/.test(KIT.heads[i%n].name)?'bear':'',grp=g=>KIT.heads.map((h,i)=>tag(i)===g?i:-1).filter(i=>i>=0);
