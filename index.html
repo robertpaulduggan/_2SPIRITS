@@ -866,7 +866,7 @@ function macroFit(ch){if(MFIT.has(ch))return MFIT.get(ch);const n=480,z=.4,k=mkC
   MFIT.set(ch,f);return f}
 function render(c,W,ch,clear,rec){
   const mac=!!(ch.macro&&ch.nohead&&!ch.flat);
-  const o=ch.flat?Object.assign({},O,{jitter:O.jitter*.45,eyeSize:O.eyeSize*1.45,eyeGap:O.eyeGap*1.18,mouthSize:O.mouthSize*1.4,noseSize:O.noseSize*1.5,eyeY:O.eyeY-.02,mouthY:O.mouthY+.03}):ch.nohead?Object.assign({},O,{jitter:O.jitter*.45}):O,   /* flat colour squares: bigger, bolder features so the face holds up against the big flat field */r=rng(ch.seed),j=a=>1+(r()*2-1)*a*o.jitter,jp=a=>(r()*2-1)*a*o.jitter,on=partsFor(ch),get=k=>on.has(k)&&KIT[k].length?KIT[k][ch[k]%KIT[k].length]:null;
+  const o=ch.flat?Object.assign({},O,{jitter:O.jitter*.45,eyeSize:O.eyeSize*1.45,eyeGap:O.eyeGap*1.18,mouthSize:O.mouthSize*1.4,noseSize:O.noseSize*1.5,eyeY:O.eyeY-.02,mouthY:O.mouthY+.03}):ch.nohead?Object.assign({},O,{jitter:O.jitter*.45}):ch.v>=5&&(ch.seed>>>9)%100<65?Object.assign({},O,{emoji:1,eyeY:O.eyeY+.01,mouthSize:O.mouthSize*1.25,mouthY:O.mouthY-.04,noseSize:O.noseSize*1.2,browY:O.browY+.03}):O,   /* about 2 in 3 new spirits get emoji proportions: bigger eyes set closer, a bigger mouth pulled up closer. flat colour squares: bigger, bolder features so the face holds up against the big flat field */r=rng(ch.seed),j=a=>1+(r()*2-1)*a*o.jitter,jp=a=>(r()*2-1)*a*o.jitter,on=partsFor(ch),get=k=>on.has(k)&&KIT[k].length?KIT[k][ch[k]%KIT[k].length]:null;
   const L=[],dp=(k,...a)=>{if(!HID.has(k))drawPart(c,...a)};
   c.clearRect(0,0,W,W);if(clear===undefined?!HID.has('bg'):!clear){c.fillStyle='#fff';c.fillRect(0,0,W,W)}
   /* the white Background layer row was taken out of the layer list for now; the white fill stays */
@@ -887,7 +887,7 @@ function render(c,W,ch,clear,rec){
   const FX={eye:[0,.04,.6],triangle:[0,.16,.72],sun:[0,.02,.6],moon:[-.17,.06,.6],quarter:[-.02,.27,.6],eighth:[-.16,.27,.5],sixteenth:[-.16,.27,.5]}[(/(eye|triangle|sun|moon|quarter|eighth|sixteenth)( music note)? head/.exec(ch.nohead?'':Hd.name||'')||[])[1]];
   c.save();if(FX){const fx=W/2,fy=hy+hh/2;c.translate(fx+FX[0]*hw,fy+FX[1]*hh);c.scale(FX[2],FX[2]);c.translate(-fx,-fy)}
   /* eyes are sized from the head's overall size (not just its width), so tall or narrow heads still get big superflat eyes */
-  const Bz=Math.sqrt(hw*hh),gap=Math.min(hw*.3,Bz*(.21+jp(.02)))*(mac?1.3:1),es=Bz*.31*j(.08)*(mac?1.7:rng(ch.seed^0x71e)()<.06?.55:1),   /* about 1 in 17: rare little-eyed spirit */
+  const Bz=Math.sqrt(hw*hh),gap=Math.min(hw*.3,Bz*(.21+jp(.02)))*(mac?1.3:1)*(o.emoji?.8:1),es=Bz*.31*j(.08)*(o.emoji?1.25:1)*(mac?1.7:rng(ch.seed^0x71e)()<.06?.55:1),   /* about 1 in 17: rare little-eyed spirit */
     EW=(im,s)=>s*Math.max(.8,Math.min(1.45,Math.sqrt(im.width/im.height))),eyY=hy+hh*(o.eyeY+jp(.03)),span=2*gap+es;
   const C=get('blush');
   if(C){L.push({k:'blush',name:'Blush',img:C.img});const cy=eyY+es*.85;
@@ -948,7 +948,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:4};for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:5};for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
