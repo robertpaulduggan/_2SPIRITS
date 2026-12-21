@@ -1655,7 +1655,7 @@ function drawFairies(){const g=$('fbgrid'),pick=ls.get('2s-fbpick')||'';g.textCo
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());if(!cost)b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',cost?'Locked fairy boy. Buy for '+cost+' spirits':'Locked fairy boy. Make '+need+' spirits')}else b.setAttribute('aria-label',name+' fairy boy');
     b.onclick=()=>{if(!open){if(!cost)return;if(spendSpirits(cost)){ls.set('2s-fb-'+k,'1');ls.set('2s-fbpick',k);applyFairy(k);drawFairies()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}applyFairy(k);ls.set('2s-fbpick',k);g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}freeBars('fbgrid')}
 applyFairy(ls.get('2s-fbpick')||'');fairyAward(false);
-const IFACES=[['','White',0],['ipink','Signature pink',500],['idark','Black',500],['ichk','Checkered',750]],ifOwned=k=>!k||!!ls.get('2s-if-'+k);
+const IFACES=[['','White',0],['ipink','Signature pink',500],['idark','Black',250],['ichk','Checkered',750]],ifOwned=k=>!k||!!ls.get('2s-if-'+k);
 const applyIface=k=>{for(const[c]of IFACES)if(c)document.documentElement.classList.toggle(c,c===k)};applyIface(ls.get('2s-ifpick')||'');
 function drawIface(){const g=$('ifgrid');if(!g)return;const pick=ls.get('2s-ifpick')||'';g.textContent='';
   for(const[k,name,cost]of IFACES){const open=ifOwned(k),b=document.createElement('button');b.className='lgc fbc ifc'+(open?'':' locked');b.setAttribute('aria-pressed',open&&k===pick);
