@@ -1090,10 +1090,10 @@ function renderHist(){const box=$('hist');box.textContent='';arcGate();const his
 let favMode=false;const HIST=hist,POS=()=>pos;
 /* favorites page entries, newest first like the Archive; thumbnails made once and kept */
 const favThumbCache=new Map();function favList(){return favs.map(f=>{let e=favThumbCache.get(f.ch.seed);if(!e){e=Object.assign({ch:f.ch},thumbsOf(f.ch));favThumbCache.set(f.ch.seed,e)}return e})}
-const DYK_ON=false;   /* fun fact is built but switched off until Paul says go */
-let dykAt=DYK_ON?20+Math.floor(Math.random()*21):-1;try{if(localStorage.getItem('2s-dyk'))dykAt=-1}catch(e){}
-function dyk(){if(!$('arch').hidden||!$('swarmV').hidden){dykAt=made+3;return}try{localStorage.setItem('2s-dyk','1')}catch(e){}
-  const d=document.createElement('div');d.className='dyk';d.setAttribute('role','status');d.innerHTML='<b>Did you know?</b>Every spirit is named <i>_v20_</i> plus six numbers, each one from 0 to 20. Your latest 26 are all waiting in the <u>Archive</u>.';
+const DYK_ON=true;   /* the Did you know memo: once, at the 20th spirit */
+let dykAt=DYK_ON?20:-1;try{if(localStorage.getItem('2s-dyk2'))dykAt=-1}catch(e){}
+function dyk(){if(!$('arch').hidden||!$('swarmV').hidden){dykAt=made+3;return}try{localStorage.setItem('2s-dyk2','1')}catch(e){}
+  const d=document.createElement('div');d.className='dyk';d.setAttribute('role','status');d.innerHTML='<b>Did you know?</b>You can click the <u>_2SPIRITS</u> logo to edit your in-game preferences.';
   document.body.append(d);const off=()=>{d.classList.add('gone');setTimeout(()=>d.remove(),450)};d.onclick=off;setTimeout(off,9000)}
 let firstIn=false,qShown=false;const mine=[];
 let triedBd=false,nudgeT=0;
