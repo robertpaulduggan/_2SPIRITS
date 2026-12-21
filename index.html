@@ -820,7 +820,9 @@ const msg=t=>{$('msg').textContent=t;const a=$('amsg');if(a)a.textContent=t};
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function trim(src){const w=src.width,h=src.height,d=src.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1<0)return src;const o=mkC(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(src,-x0,-y0);return o}
+  if(x1<0)return src;const o=mkC(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(src,-x0,-y0);src.width=src.height=0;return o}
+/* phones (Safari especially) stop drawing once all canvases together pass their memory limit, so loaded parts are kept no bigger than they ever draw: heads 760px, other parts 520px */
+function capC(src,m){const s=Math.max(src.width,src.height);if(s<=m)return src;const k=m/s,o=mkC(Math.max(1,Math.round(src.width*k)),Math.max(1,Math.round(src.height*k))),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,o.width,o.height);src.width=src.height=0;return o}
 async function toCanvas(blob){const url=URL.createObjectURL(blob);try{const im=new Image();im.src=url;await im.decode();const k=mkC(im.naturalWidth,im.naturalHeight);k.getContext('2d').drawImage(im,0,0);return k}finally{URL.revokeObjectURL(url)}}
 
 /* the kit: eyes and brows come as singles, drawn pairs, or matched left/right files */
@@ -1252,7 +1254,7 @@ fitStroke();new ResizeObserver(fitStroke).observe(document.querySelector('.top')
 /* load the kit, then make the first creature */
 renderHist();
 (async()=>{try{const m=await(await fetch('parts/manifest.json')).json();try{m.push(...await(await fetch('parts/extra.json')).json())}catch(e){}try{m.push(...await(await fetch('parts/extra2.json')).json())}catch(e){}const raw={heads:[],ears:[],brows:[],eyes:[],noses:[],mouths:[],blush:[]};let done=0;
-  await Promise.all(m.map(async it=>{try{const img=trim(await toCanvas(await(await fetch(it.file)).blob()));raw[it.slot].push({id:it.file.startsWith('data:')?'x:'+it.slot+':'+it.name:it.file,name:it.name,img})}catch(e){}
+  await Promise.all(m.map(async it=>{try{const img=capC(trim(await toCanvas(await(await fetch(it.file)).blob())),it.slot==='heads'?760:520);raw[it.slot].push({id:it.file.startsWith('data:')?'x:'+it.slot+':'+it.name:it.file,name:it.name,img})}catch(e){}
     $('hint').textContent=`Loading your parts… ${++done} of ${m.length}`;$('bootpc').textContent=performance.now()-bootT0>1200&&done<m.length?`${Math.round(done/m.length*100)}%`:''}));
   for(const k in raw){raw[k].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));KIT[k]=['eyes','brows','ears','blush'].includes(k)?group(raw[k]):raw[k]}
   $('hint').textContent='';showQ();reveal()}
