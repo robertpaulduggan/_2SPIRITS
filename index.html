@@ -680,9 +680,16 @@ html.idark:not(.fbp):not(.fbl):not(.fble) .purse .fmark{background:#fff} .fbc.fb
 .fbc.locked .fbw{position:relative}
 .fbc.locked::before{content:"";position:absolute;inset:6px 10px 64px;background:url(cagebars.webp) center/100% 100% no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .fbc.locked .lk2{z-index:2}
-/* locked _2SPIRITS logos sit behind the same metal cage bars, repeated across the wide card, with the gold lock on top */
-#lgrid .lgc.locked::before{content:"";position:absolute;inset:6px 10px 40px;background:url(cagebars.webp) left center/50% 100% repeat-x;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+/* locked _2SPIRITS logos sit behind 8 metal cage bars, with a gap in the middle where the gold lock sits */
+#lgrid .lgc.locked::before{content:"";position:absolute;inset:6px 10px 40px;background:url(logobars.webp) center/100% 100% no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 #lgrid .lgc.locked .lk2{z-index:2}
+/* bars rising: plays once on a newly unlocked card */
+.lroom .lgc.freed{overflow:hidden}
+.lroom .lgc.freed::before{content:"";position:absolute;inset:6px 10px 64px;background:url(cagebars.webp) center/100% 100% no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));animation:barsup 1.2s cubic-bezier(.5,0,.75,.2) .7s forwards}
+#lgrid .lgc.freed::before{inset:6px 10px 40px;background-image:url(logobars.webp)}
+.lroom .lgc.freed .lk2{z-index:2;animation:lockoff .6s ease-in .25s forwards}
+@keyframes barsup{to{transform:translateY(-115%)}}
+@keyframes lockoff{30%{transform:translate(-50%,-62%) rotate(-8deg)}100%{transform:translate(-50%,40%) rotate(18deg);opacity:0}}
 </style>
 <header class="top"><h1><span class="lm top-lm" role="img" aria-label="_2SPIRITS"></span></h1><div class="purse" id="purse" role="img" aria-label="0 spirits"><b class="fmw"><i class="fmark"></i></b><span id="purseN">0</span></div></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="lvbev" x="-5%" y="-20%" width="110%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant="1.25" specularExponent="16" lighting-color="#ffffff" result="hi"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="hi" in2="SourceAlpha" operator="in" result="hi2"/><feOffset in="SourceAlpha" dx="-1.4" dy="-1.8" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="rim"/><feFlood flood-color="#000" flood-opacity=".42"/><feComposite in2="rim" operator="in" result="shade"/><feComposite in="SourceGraphic" in2="hi2" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0" result="lit"/><feMerge result="face"><feMergeNode in="lit"/><feMergeNode in="shade"/></feMerge><feDropShadow in="face" dx="0" dy="2.5" stdDeviation="1.6" flood-opacity=".38"/></filter></defs></svg>
@@ -1597,7 +1604,7 @@ function openLogoRoom0(){const g=$('lgrid');g.textContent='';const curK=['t1','t
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',sec?'Locked secret logo':'Locked logo. Make '+need+' spirits')}
     else b.setAttribute('aria-label',name+' logo');
     b.onclick=()=>{if(!open)return;applyLogo(k);try{localStorage.setItem('2s-lgpick',k)}catch(e){}g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}
-  drawFairies();drawIface();$('lroom').hidden=false;document.documentElement.classList.add('inroom');$('lrClose').focus({preventScroll:true})}
+  freeBars('lgrid');drawFairies();drawIface();$('lroom').hidden=false;document.documentElement.classList.add('inroom');$('lrClose').focus({preventScroll:true})}
 const closeLogoRoom=()=>{$('lroom').hidden=true;document.documentElement.classList.remove('inroom')};$('lrClose').onclick=closeLogoRoom;
 /* fetch the logo pictures once the page is quiet, so the room opens with everything in place */
 addEventListener('load',()=>setTimeout(()=>{new Image().src='logos2.webp'},3500));
@@ -1623,12 +1630,17 @@ let fbBest=+(ls.get('2s-fbbest')||0)||0;
 function applyFairy(k){const r=document.documentElement;for(const f of FAIRIES)if(f[0])r.classList.toggle(f[0],f[0]===k)}
 function fairyAward(pop){for(const[k,,need]of FAIRIES)if(need&&purse>=need&&fbBest<need){fbBest=need;ls.set('2s-fbbest',need);ls.set('2s-fbpick',k);applyFairy(k);
   const lm=document.querySelector('.top-lm');if(!pop||!lm||lm.offsetParent===null)continue;const R=lm.getBoundingClientRect(),p=document.createElement('div');p.className='lvlup '+k;p.textContent='+'+need+' spirits';p.style.left=(R.left+R.width/2)+'px';p.style.top=(R.bottom+6)+'px';document.body.append(p);setTimeout(()=>p.remove(),2300)}}
+/* the first time a logo, fairy boy or interface shows up unlocked in the Logo room, its cage bars rise up and away and the lock pops off */
+function freeBars(id){const g=document.getElementById(id);if(!g)return;const K='2s-seen-'+id,cards=[...g.querySelectorAll('.lgc')];let seen=null;try{seen=JSON.parse(localStorage.getItem(K))}catch(e){}
+  const open=cards.map((b,i)=>b.classList.contains('locked')?null:String(i)).filter(x=>x!==null);
+  if(Array.isArray(seen)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)cards.forEach((b,i)=>{if(!b.classList.contains('locked')&&!seen.includes(String(i))){b.classList.add('freed');b.insertAdjacentHTML('beforeend',lockSvg());setTimeout(()=>b.classList.remove('freed'),2600)}});
+  try{localStorage.setItem(K,JSON.stringify([...new Set([...(Array.isArray(seen)?seen:[]),...open])]))}catch(e){}}
 function drawFairies(){const g=$('fbgrid'),pick=ls.get('2s-fbpick')||'';g.textContent='';
   for(const[k,name,need,cost]of FAIRIES){const open=cost?fbOwned(k):fbBest>=need,b=document.createElement('button');b.className='lgc fbc '+k+(open?'':' locked');b.setAttribute('aria-pressed',open&&k===pick);
     b.innerHTML='<span class="fbw">'+(open?'<i class="fmark"></i>':'')+'</span><span class="lgn"><span></span><small></small></span><div class="ants" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
     b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=cost?(open?'Bought':'Buy for '+cost+' spirits'):need?'+'+need+' spirits award':'The original';
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());if(!cost)b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',cost?'Locked fairy boy. Buy for '+cost+' spirits':'Locked fairy boy. Make '+need+' spirits')}else b.setAttribute('aria-label',name+' fairy boy');
-    b.onclick=()=>{if(!open){if(!cost)return;if(spendSpirits(cost)){ls.set('2s-fb-'+k,'1');ls.set('2s-fbpick',k);applyFairy(k);drawFairies()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}applyFairy(k);ls.set('2s-fbpick',k);g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}}
+    b.onclick=()=>{if(!open){if(!cost)return;if(spendSpirits(cost)){ls.set('2s-fb-'+k,'1');ls.set('2s-fbpick',k);applyFairy(k);drawFairies()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}applyFairy(k);ls.set('2s-fbpick',k);g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}freeBars('fbgrid')}
 applyFairy(ls.get('2s-fbpick')||'');fairyAward(false);
 const IFACES=[['','White',0],['ipink','Signature pink',500],['idark','Black',500],['ichk','Checkered',750]],ifOwned=k=>!k||!!ls.get('2s-if-'+k);
 const applyIface=k=>{for(const[c]of IFACES)if(c)document.documentElement.classList.toggle(c,c===k)};applyIface(ls.get('2s-ifpick')||'');
@@ -1638,7 +1650,7 @@ function drawIface(){const g=$('ifgrid');if(!g)return;const pick=ls.get('2s-ifpi
     b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=cost?(open?'Bought':'Buy for '+cost+' spirits'):'The original';
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());b.setAttribute('aria-label','Locked interface. Buy for '+cost+' spirits')}else b.setAttribute('aria-label',name+' interface');
     b.onclick=()=>{if(!open){if(spendSpirits(cost)){ls.set('2s-if-'+k,'1');ls.set('2s-ifpick',k);applyIface(k);drawIface()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}
-      ls.set('2s-ifpick',k);applyIface(k);drawIface()};g.append(b)}}
+      ls.set('2s-ifpick',k);applyIface(k);drawIface()};g.append(b)}freeBars('ifgrid')}
 
 
 /* ---------- Capture: a picture of the _2SPIRITS screen only (no phone or Claude bars). Bought once for 50 spirits ---------- */
@@ -1690,6 +1702,7 @@ $('vmsg').before($('flip'));$('flip').removeAttribute('role');
 $('vRen').onclick=()=>{if(!vch)return;fBuf=CNAMES[vch.seed]||'';fLast=null;fUp=true;fShow();$('fhint').textContent='Tap a key again to change the letter';$('flip').hidden=false;$('flip').scrollIntoView({behavior:'smooth',block:'nearest'});$('flip').querySelector('[data-k="2"]').focus({preventScroll:true})};
 {const _sv=syncVFav;syncVFav=function(){_sv.apply(this,arguments);$('vRen').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed))}}
 }
+
 </script>
 </body>
 </html>
