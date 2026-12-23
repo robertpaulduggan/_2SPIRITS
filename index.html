@@ -775,8 +775,7 @@ html.idark:not(.fbp):not(.fbl):not(.fble) .purse .fmark{background:#fff} .fbc.fb
     <button class="go" id="vHome">Home</button>
     <button id="vBd">Add backdrop</button>
     <button id="vBdOff" hidden>No backdrop</button>
-    <button id="vSave">Save as shown</button>
-    <button id="vSaveAll">Save full spirit</button>
+    <button id="vSaveAll">Save spirit</button>   <!-- only the whole spirit can be saved, never single parts (Paul's art) -->
     <button id="vFav" class="vfav" aria-pressed="false">♡ Favorite</button>
     <button id="vRen" class="vren" hidden>✎ Rename</button>
   </div>
@@ -1193,7 +1192,7 @@ async function vSave(full){if(!vch)return;const k=mkC(2000,2000);const set=full?
   const old=HID,ob=BD;HID=set;BD=vBD;try{render(k.getContext('2d'),2000,vch)}finally{HID=old;BD=ob}const blob=await new Promise(res=>k.toBlob(res,'image/png'));
   const n=nameOf(vch.seed).replace(/^_v20_/,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+(full?'':'-edit');
   await saveOut(blob,`_v20-${n}.png`,vmsg)}
-$('vSave').onclick=()=>vSave(false);$('vSaveAll').onclick=()=>vSave(true);
+$('vSaveAll').onclick=()=>vSave(true);
 const vmsg=s=>{$('vmsg').textContent=s};
 /* backdrops: for now, colours complementary to the sprite's own; each click makes another */
 const rgbOf=s=>s.match(/\d+(\.\d+)?/g).map(Number);
