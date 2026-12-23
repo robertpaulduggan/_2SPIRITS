@@ -1586,7 +1586,7 @@ $('favh').addEventListener('click',e=>{e.stopPropagation();if(!cur||!favOn)retur
   const b=$('favh');b.classList.remove('pop','unlock');void b.offsetWidth;b.classList.add('pop');saveFavs();syncHeart();drawShelf()});
 ['pointerdown','pointerup'].forEach(ev=>$('favh').addEventListener(ev,e=>e.stopPropagation()));
 $('save').addEventListener('click',()=>{const c=cur;if(c)setTimeout(()=>savedPng(c),400)});
-['vSave','vSaveAll'].forEach(id=>$(id).addEventListener('click',()=>{const c=vch;if(c)setTimeout(()=>{savedPng(c);syncVFav()},400)}));
+['vSaveAll'].forEach(id=>$(id).addEventListener('click',()=>{const c=vch;if(c)setTimeout(()=>{savedPng(c);syncVFav()},400)}));
 $('favOpen').onclick=()=>{setFavMode(true);openArc()};
 function syncVFav(){const on=!!vch&&favs.some(f=>f.ch.seed===vch.seed),b=$('vFav');b.setAttribute('aria-pressed',on);b.textContent=on?'♥ Favorited':'♡ Favorite'}
 $('vFav').onclick=()=>{if(!vch||!favOn)return;const i=favs.findIndex(f=>f.ch.seed===vch.seed);if(i>=0){favs.splice(i,1);saveFavs()}else addFav(vch);
