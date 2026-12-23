@@ -990,8 +990,7 @@ function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:7};for(const k in KI
   {const n=KIT.heads.length,tag=i=>/music note/.test(KIT.heads[i%n].name)?'note':/^bevel /.test(KIT.heads[i%n].name)?'bevel':/pink bear/.test(KIT.heads[i%n].name)?'bear':'',grp=g=>KIT.heads.map((h,i)=>tag(i)===g?i:-1).filter(i=>i>=0);
    if(tag(ch.heads)){const rest=KIT.heads.map((h,i)=>i).filter(i=>!tag(i));ch.heads=rest[rnd(rest.length)]}
    const B=grp('bevel'),Nt=grp('note'),x=Math.random();if(B.length&&x<1/1500){let k=B[rnd(B.length)];if(/square/.test(KIT.heads[k].name))k=B[rnd(B.length)];ch.heads=k}else if(Nt.length&&x<1/1500+1/60)ch.heads=Nt[rnd(Nt.length)];else{const Br=grp('bear');if(Br.length&&x<1/1500+1/60+1/40)ch.heads=Br[rnd(Br.length)]}}   /* rare pink bears: about 1 in 40 */
-  /* about 1 in 25: one big single eye is the head */
-  if(!ch.nohead&&Math.random()<.04){const P=eyeSides();if(P.length)ch.eyehead=rnd(P.length)}
+  /* eye-as-head spirits are retired for new spirits: Paul found they don't read as spirits (old ones in the Archive keep theirs) */
   /* about 1 in 50: a flat colour square for a head */
   if(Math.random()<.001){const hs=[0,47,94,141,188,235,282,329,24,165,258,305];ch.nohead=1;ch.flat=`hsl(${hs[rnd(hs.length)]},${40+rnd(14)}%,${40+rnd(12)}%)`}
   else if(Math.random()<1/20){ch.nohead=1;ch.macro=1;ch.bdi=randBd(null)}   /* about 1 in 20: no head, just the face on a backdrop */
