@@ -702,6 +702,8 @@ html.idark:not(.fbp):not(.fbl):not(.fble) .purse .fmark{background:#fff} .fbc.fb
 .bootlm::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.35) 43%,rgba(255,255,255,.98) 50%,rgba(255,255,255,.35) 57%,rgba(255,255,255,0) 68%);transform:translateX(-120%);animation:lmsweep .8s cubic-bezier(.45,0,.3,1) .3s 1 both}
 @keyframes lmsweep{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
 @media(prefers-reduced-motion:reduce){.bootlm::after{animation:none!important;display:none}}
+/* the Save to Photos icon from the iPhone menu, inside the instructions */
+.sheet .sh .shic{width:1.05em;height:1.05em;vertical-align:-.15em;margin:0 .1em 0 .05em}
 </style>
 <header class="top"><h1><span class="lm top-lm" role="img" aria-label="_2SPIRITS"></span></h1><div class="purse" id="purse" role="img" aria-label="0 spirits"><b class="fmw"><i class="fmark"></i></b><span id="purseN">0</span></div></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="lvbev" x="-5%" y="-20%" width="110%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant="1.25" specularExponent="16" lighting-color="#ffffff" result="hi"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="hi" in2="SourceAlpha" operator="in" result="hi2"/><feOffset in="SourceAlpha" dx="-1.4" dy="-1.8" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="rim"/><feFlood flood-color="#000" flood-opacity=".42"/><feComposite in2="rim" operator="in" result="shade"/><feComposite in="SourceGraphic" in2="hi2" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0" result="lit"/><feMerge result="face"><feMergeNode in="lit"/><feMergeNode in="shade"/></feMerge><feDropShadow in="face" dx="0" dy="2.5" stdDeviation="1.6" flood-opacity=".38"/></filter></defs></svg>
@@ -746,7 +748,7 @@ html.idark:not(.fbp):not(.fbl):not(.fble) .purse .fmark{background:#fff} .fbc.fb
   <p class="msg" id="msg"></p>
 </main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-label="Save image">
-  <p class="sh">Press and hold the image, then choose Save to Photos or Save Image.</p>
+  <p class="sh">Press and hold the image, then choose <svg class="shic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5H5.5A1.5 1.5 0 0 0 4 6v13a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V6a1.5 1.5 0 0 0-1.5-1.5H17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 2.5v11.5M8 10.3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> Save to Photos or Save Image.</p>
   <span class="shw"><img id="sheetImg" alt="Spirit to save"><i id="shLow" aria-hidden="true"></i></span>
   <p class="sn" id="sheetName"></p>
   <button id="sheetClose">Done</button>
