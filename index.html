@@ -790,7 +790,7 @@ html.idark:not(.fbp):not(.fbl):not(.fble) .purse .fmark{background:#fff} .fbc.fb
       <div class="swmode" role="group" aria-label="Swarm style" hidden><button id="swM1" aria-pressed="true">Edge to edge</button><button id="swM2" aria-pressed="false">Off the edges</button></div>
       <button class="go" id="swGo">New swarm <span class="gocost"><i class="fmark cost"></i>1</span></button>
       <button class="swopt" id="swRe">Rearrange same spirits</button>
-      <div class="swfmt" role="group" aria-label="Shape"><button data-f="45" aria-pressed="true">4 : 5</button><button data-f="912" aria-pressed="false">9 : 12</button><button data-f="11" aria-pressed="false">Square</button></div>
+      <div class="swfmt" role="group" aria-label="Shape"><button data-f="45" aria-pressed="true">4 : 5</button><button data-f="912" aria-pressed="false">9 : 12</button><button data-f="11" aria-pressed="false">Square</button><button data-f="32" aria-pressed="false">3 : 2</button></div>
       <label class="swrow"><span id="swNL">How many spirits</span> <b id="swNV"></b><input type="range" id="swN" min="30" max="300" value="150" autocomplete="off"></label>
       <label class="swrow"><span>Size range</span> <b class="sw10" id="swSpV">6</b><input type="range" id="swSp" min="1" max="10" step="1" value="6" autocomplete="off"></label>
       <label class="swrow sw-off"><span>Density</span><input type="range" id="swDe" min="20" max="100" value="62"></label>
@@ -835,7 +835,7 @@ function capC(src,m){const s=Math.max(src.width,src.height);if(s<=m)return src;c
 async function toCanvas(blob){const url=URL.createObjectURL(blob);try{const im=new Image();im.src=url;await im.decode();const k=mkC(im.naturalWidth,im.naturalHeight);k.getContext('2d').drawImage(im,0,0);return k}finally{URL.revokeObjectURL(url)}}
 
 /* the kit: eyes and brows come as singles, drawn pairs, or matched left/right files */
-const KIT={heads:[],ears:[],brows:[],eyes:[],noses:[],mouths:[],blush:[]};
+const KIT={heads:[],ears:[],brows:[],eyes:[],noses:[],mouths:[],blush:[],horns:[]};
 function classify(img){const w=img.width,h=img.height;if(w/h>1.72)return'pair';const d=img.getContext('2d').getImageData(0,0,w,h).data;let run=0,best=0;
   for(let x=Math.floor(w*.3);x<w*.7;x++){let s=0;for(let y=0;y<h;y+=2)if(d[(y*w+x)*4+3]>8){s=1;break}run=s?0:run+1;if(run>best)best=run}return best>w*.03?'pair':'single'}
 /* cut a drawn pair of eyes into its left and right eye, at the widest empty gap near the middle, each trimmed to its own outline */
@@ -866,7 +866,7 @@ const OPT=[['eyes',.92],['mouths',.8],['brows',.6],['noses',.5],['ears',.5],['bl
 let _eyeSides=null;function eyeSides(){if(_eyeSides&&_eyeSides.n===KIT.eyes.length)return _eyeSides.p;const p=[];for(const e of KIT.eyes){if(e.kind==='lr')p.push(e.img,e.img2);else if(e.kind==='pair'){if(e.L)p.push(e.L,e.R)}else p.push(e.img)}_eyeSides={n:KIT.eyes.length,p};return p}
 function partsFor(ch){const r=rng(ch.seed^0x2c1b3c6d),on=new Set(['heads']),avail=OPT.filter(([k])=>KIT[k].length);
   const P4={eyes:.95,mouths:.95,brows:.8,noses:.75,ears:.65,blush:.6};for(const[k,p]of avail)if(r()<(ch.v>=4?P4[k]:p))on.add(k);
-  if(KIT.eyes.length)on.add('eyes');
+  if(KIT.eyes.length)on.add('eyes');   if(ch.v>=7&&KIT.horns.length&&rng(ch.seed^0x51f15e)()<.3)on.add('horns');   /* horns: about 3 in 10 new spirits */
   if(ch.nohead&&KIT.mouths.length)on.add('mouths');   /* headless faces always get a mouth */   /* every spirit gets eyes */
   const miss=avail.map(([k])=>k).filter(k=>!on.has(k));const bas=ch.v>=4&&(!!ch.flat||(!ch.nohead&&ch.eyehead==null&&/hot pink|^bevel /.test((KIT.heads[ch.heads%KIT.heads.length]||{}).name||'')));   /* plain shape heads get a full face so they never look empty */
   while(on.size<(bas?6:ch.v>=4?5:4)&&miss.length)on.add(miss.splice(Math.floor(r()*miss.length),1)[0]);return on}
@@ -896,6 +896,7 @@ function render(c,W,ch,clear,rec){
   if(E){L.push({k:'ears',name:'Ears',img:E.img});
     if(E.kind==='pair')dp('ears',E.img,W/2,hy+hh*(.47+jp(.04)),hw*.98*j(.1),0,false);
     else{const sock=/sock/i.test(E.name||'')   /* knee high sock ears: half size, tucked further behind the head */,thin=/neon|sketch/i.test(E.name||'')   /* the tall neon and sketch ears: any size from about a third to two thirds of the old size, never full size */,ew=hw*o.earSize*j(.15)*(sock?.5:thin?.35+((ch.seed>>>7)%100)/100*.3:1),ey=hy+hh*(o.earY+jp(.05)),ex=hw*(o.earX+jp(.03))*(sock?.8:1),t=o.earTilt+jp(.06);dp('ears',E.img,W/2-ex,ey,ew,E.img2?0:-t,false);dp('ears',E.img2||E.img,W/2+ex,ey,ew,E.img2?0:t,!E.img2)}}
+  {const Hn=E===null&&/music note/.test(Hd.name||'')?null:get('horns');if(Hn&&!ch.nohead&&!ch.flat){L.push({k:'horns',name:'Horns',img:Hn.img});let w=hw*.6*j(.1),h=w*Hn.img.height/Hn.img.width;const room=hy+hh*.28-W*.04;if(h>room){w*=room/h;h=room}dp('horns',Hn.img,W/2,hy+hh*.28-h/2,w,0,false)}}   /* horns sit on top of the head, their stalks tucked behind it */
   if(!ch.nohead){L.push({k:'heads',name:'Head',img:head});if(ch.stk&&ch.eyehead==null){const si=strokeImg(head,ch.stk);dp('heads',si,W/2,hy+hh/2,hw*si.width/head.width,0,false)}else dp('heads',head,W/2,hy+hh/2,hw,0,false)}
   /* some heads keep the face inside their shape: lower and smaller on triangles, inside the disc on suns, on the fat side of moons */
   const FX={eye:[0,.04,.6],triangle:[0,.16,.72],sun:[0,.02,.6],moon:[-.17,.06,.6],quarter:[-.02,.27,.6],eighth:[-.16,.27,.5],sixteenth:[-.16,.27,.5]}[(/(eye|triangle|sun|moon|quarter|eighth|sixteenth)( music note)? head/.exec(ch.nohead?'':Hd.name||'')||[])[1]];
@@ -970,7 +971,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:6};for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:7};for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
@@ -1017,7 +1018,7 @@ function renderLayers(){const box=$('vlayers');if(!box||$('view').hidden)return;
      if(SLOTS.has(l.k)&&KIT[l.k].length>1&&!(l.k==='heads'&&(vch.nohead||vch.flat||vch.eyehead!=null))){const sh=document.createElement('button');sh.className='lshuf';sh.textContent='↻';sh.setAttribute('aria-label','New '+l.name.toLowerCase());sh.onclick=()=>shufflePart(l.k);row.append(sh)}
      box.append(row)})}
 /* the ↻ on a layer swaps in a new random part for that slot only; the rest of the spirit stays */
-const SLOTS=new Set(['heads','eyes','mouths','brows','noses','ears','blush']);
+const SLOTS=new Set(['heads','eyes','mouths','brows','noses','ears','blush','horns']);
 function shufflePart(k){if(!vch)return;const n=KIT[k].length;if(n<2)return;vch[k]=(vch[k]%n+1+Math.floor(Math.random()*(n-1)))%n;if(k==='eyes')vch.eyes2=Math.floor(Math.random()*999);
   vch.pv=(vch.pv||0)+1;try{MFIT.delete(vch)}catch(e){}paintView();
   const h=hist.find(x=>x.ch===vch);if(h)Object.assign(h,thumbsOf(vch));const f=favs.find(x=>x.ch===vch);if(f){f.run=favThumb(vch);saveFavs()}try{renderHist()}catch(e){}if(cur===vch)try{show(cur)}catch(e){}}
@@ -1274,7 +1275,7 @@ fitStroke();new ResizeObserver(fitStroke).observe(document.querySelector('.top')
 
 /* load the kit, then make the first creature */
 renderHist();
-(async()=>{try{const m=await(await fetch('parts/manifest.json')).json();try{m.push(...await(await fetch('parts/extra.json')).json())}catch(e){}try{m.push(...await(await fetch('parts/extra2.json')).json())}catch(e){}const raw={heads:[],ears:[],brows:[],eyes:[],noses:[],mouths:[],blush:[]};let done=0;
+(async()=>{try{const m=await(await fetch('parts/manifest.json')).json();try{m.push(...await(await fetch('parts/extra.json')).json())}catch(e){}try{m.push(...await(await fetch('parts/extra2.json')).json())}catch(e){}const raw={heads:[],ears:[],brows:[],eyes:[],noses:[],mouths:[],blush:[],horns:[]};let done=0;
   await Promise.all(m.map(async it=>{try{const img=capC(trim(await toCanvas(await(await fetch(it.file)).blob())),it.slot==='heads'?760:520);raw[it.slot].push({id:it.file.startsWith('data:')?'x:'+it.slot+':'+it.name:it.file,name:it.name,img})}catch(e){}
     $('hint').textContent=`Loading your parts… ${++done} of ${m.length}`;const bp=$('bootpc');if(bp)bp.textContent=performance.now()-bootT0>1200&&done<m.length?`${Math.round(done/m.length*100)}%`:''}));   /* the intro screen may already be gone on a slow load */
   for(const k in raw){raw[k].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));KIT[k]=['eyes','brows','ears','blush'].includes(k)?group(raw[k]):raw[k]}
@@ -1309,7 +1310,7 @@ setTimeout(reveal,6000);
 (()=>{
 const S=id=>document.getElementById(id),cv=S('swCv'),ctx=cv.getContext('2d');
 let fmt='45',layoutSeed=0,mixSeed=0,ready=false;const cache=new Map();
-const dims=W=>[W,Math.round(W*(fmt==='912'?4/3:fmt==='45'?5/4:1))];
+const dims=W=>[W,Math.round(W*(fmt==='912'?4/3:fmt==='45'?5/4:fmt==='32'?2/3:1))];   /* 3:2 is landscape, the size SAN SAN GEAR asked for */
 const spiritFor=r=>{const ch={seed:Math.floor(r()*2**31),eyes2:Math.floor(r()*999),v:2};for(const k in KIT)ch[k]=Math.floor(r()*Math.max(1,KIT[k].length));return ch};
 /* the swarm only uses spirits this visitor made (their last 50), 25 to 50 of them, or all of them if fewer */
 let favSw=false;   /* true when the swarm was opened from Favorites: same controls, only favorited spirits */
