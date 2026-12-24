@@ -9,6 +9,8 @@ try{if(localStorage.getItem('2s-free')||/^#(sansangear|unlimited)$/.test(locatio
 (function(){try{const h=location.hash,L=localStorage;if(h==='#paid')L.removeItem('2s-free');else if(h==='#sansangear'||h==='#unlimited')L.setItem('2s-free','1');
   if(!L.getItem('2s-free'))return;window.FREE=true;document.documentElement.classList.add('free');
   for(const k of['2s-swbought','2s-bgbought','2s-gradbought','2s-swbdbought','2s-arcopen','2s-favon','2s-if-ipink','2s-if-idark','2s-if-ichk','2s-fb-fbl','2s-fb-fble'])L.setItem(k,'1')}catch(e){}})();
+/* no account, no saved favorites or spirit money: they reset on every load */
+(function(){try{if(!localStorage.getItem('sb2s-session')){localStorage.removeItem('2s-favs');localStorage.removeItem('2s-purse')}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>_2SPIRITS</title>
