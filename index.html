@@ -509,6 +509,7 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .wallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .wallcard{background:#fff;border:3px solid #ff2d95;padding:8px;text-align:center}
 .wallcard img{width:100%;height:auto;display:block;cursor:pointer}
+.view.nolayers .layers{display:none}
 .cmtTog{margin-top:6px;width:100%;padding:6px;background:#fff;color:#ff2d95;border:2px solid #ff2d95;font:800 13px Arial,Helvetica,sans-serif;cursor:pointer}
 .cmts{text-align:left;margin-top:6px}
 .cmts[hidden]{display:none}
@@ -1379,7 +1380,7 @@ let vch=null;const vcv=$('vcv'),vctx=vcv.getContext('2d');
 let vBD=null,bdN=0;
 function withV(fn){const keep=HID,kb=BD;HID=VHID;BD=vBD;try{return fn()}finally{HID=keep;BD=kb}}
 function paintView(){withV(()=>render(vctx,1000,vch,undefined,true));$('vstage').classList.toggle('nobg',VHID.has('bg')&&!(vBD&&!VHID.has('backdrop')));renderLayers()}
-function openView(ch,withBd){$('flip').hidden=true;setTimeout(refit,60);if(ch.nohead&&!ch.flat&&!ch.bdoff)withBd=true;vch=ch;vBD=null;bdN=0;$('vBd').textContent='Add backdrop';$('vBdOff').hidden=true;if(withBd)bdFor(bdIndexOf(ch),ch).then(b=>{if(vch!==ch)return;vBD=b;VHID.delete('backdrop');$('vBd').textContent='New backdrop';$('vBdOff').hidden=false;paintView()});VHID.clear();VHID.add('bg');$('arch').hidden=true;$('view').hidden=false;tintName(ch,$('vname'));setName(ch.seed,$('vname'));paintView();$('vArc').focus({preventScroll:true});$('view').scrollTop=0}
+function openView(ch,withBd){$('view').classList.remove('nolayers');$('flip').hidden=true;setTimeout(refit,60);if(ch.nohead&&!ch.flat&&!ch.bdoff)withBd=true;vch=ch;vBD=null;bdN=0;$('vBd').textContent='Add backdrop';$('vBdOff').hidden=true;if(withBd)bdFor(bdIndexOf(ch),ch).then(b=>{if(vch!==ch)return;vBD=b;VHID.delete('backdrop');$('vBd').textContent='New backdrop';$('vBdOff').hidden=false;paintView()});VHID.clear();VHID.add('bg');$('arch').hidden=true;$('view').hidden=false;tintName(ch,$('vname'));setName(ch.seed,$('vname'));paintView();$('vArc').focus({preventScroll:true});$('view').scrollTop=0}
 const closeView=()=>{$('view').hidden=true};
 $('vArc').onclick=()=>{closeView();openArc()};
 $('vHome').onclick=()=>{closeView();$('arcBtn').focus()};
@@ -1953,7 +1954,7 @@ function cmtBad(v){return String(v||'').toLowerCase().split(/[^a-z0-9@$]+/).some
 function openWall(){$('wallV').hidden=false;const g=$('wallGrid');g.textContent='Loading…';$('wallMsg').textContent='';
   window.__wall.list().then(async rows=>{g.textContent='';if(!rows.length){g.textContent='No spirits posted yet.';return}
     const cs=await window.__wall.comments(rows.map(r=>r.id));
-    rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}im.style.cursor='pointer';im.onclick=()=>{$('wallV').hidden=true;openView(row.recipe,false)};c.append(im);
+    rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}im.style.cursor='pointer';im.onclick=()=>{$('wallV').hidden=true;openView(row.recipe,false);$('view').classList.add('nolayers')};c.append(im);
       const cap=document.createElement('p');cap.textContent=(row.recipe.cname?'_v20_'+row.recipe.cname:nameOf(row.recipe.seed))+' · '+row.display;c.append(cap);
       const mine=window.__wall.me()===row.user_id,b=document.createElement('button');b.textContent=mine?'Remove':'Report';
       b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);
