@@ -506,7 +506,7 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .wallmsg{color:#d0106f;font-weight:700;min-height:1em}
 .wallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .wallcard{background:#fff;border:3px solid #ff2d95;padding:8px;text-align:center}
-.wallcard img{width:100%;height:auto;display:block}
+.wallcard img{width:100%;height:auto;display:block;cursor:pointer}
 .wallcard p{margin:6px 0;font:800 13px Arial,Helvetica,sans-serif;color:#000;word-break:break-word}
 .wallcard button{background:#ff2d95;color:#fff;border:0;padding:6px 10px;font:800 13px Arial,Helvetica,sans-serif;cursor:pointer}
 .vspace{display:none;width:220px;flex:none}
@@ -1937,7 +1937,7 @@ $('vRen').onclick=()=>{if(!vch)return;fBuf=CNAMES[vch.seed]||'';fLast=null;fUp=t
 /* public wall: anyone can look; signed-in people can post a favorite, report a spirit, or remove their own */
 function openWall(){$('wallV').hidden=false;const g=$('wallGrid');g.textContent='Loading…';$('wallMsg').textContent='';
   window.__wall.list().then(rows=>{g.textContent='';if(!rows.length){g.textContent='No spirits posted yet.';return}
-    rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}c.append(im);
+    rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}im.style.cursor='pointer';im.onclick=()=>{$('wallV').hidden=true;openView(row.recipe,false)};c.append(im);
       const cap=document.createElement('p');cap.textContent=(row.recipe.cname?'_v20_'+row.recipe.cname:nameOf(row.recipe.seed))+' · '+row.display;c.append(cap);
       const mine=window.__wall.me()===row.user_id,b=document.createElement('button');b.textContent=mine?'Remove':'Report';
       b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);g.append(c)})})
