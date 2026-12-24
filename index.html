@@ -482,7 +482,22 @@ html:not(.capown) #cap .capp{display:inline-flex}
 /* spirit page buttons: an even two-column grid, Favorite and Rename full width */
 .vbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:var(--w)}
 .vbtns button{flex:none!important;min-height:52px;margin:0;font-size:16px;line-height:1.15;padding:6px 8px;white-space:normal}
-.vbtns .vfav,.vbtns .vren{grid-column:1/-1}
+.vbtns .vfav,.vbtns .vren,.vbtns .vpost{grid-column:1/-1}
+.vpost{background:#fff;color:#ff2d95;border:3px solid #ff2d95;font:800 15px Arial,Helvetica,sans-serif;padding:10px;cursor:pointer}
+.vpost[hidden]{display:none}
+.wallopen{display:none;flex:1 1 100%;min-height:46px;align-items:center;justify-content:center;background:#fff;color:#ff2d95;border:3px solid #ff2d95;font:800 15px Arial,Helvetica,sans-serif;cursor:pointer}
+.arch.fav .bar #wallOpen{display:flex;order:3}
+.wallv{position:fixed;inset:0;z-index:36;background:#fff repeating-conic-gradient(#ffc2e0 0 25%,#fff 0 50%) 0 0/42px 42px;overflow:auto;padding:16px;font-family:Arial,Helvetica,sans-serif}
+.wallv[hidden]{display:none}
+.wallbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wallbar h2{margin:0;color:#ff2d95;font:900 26px Arial,Helvetica,sans-serif}
+.wallbar button{background:#fff;color:#ff2d95;border:3px solid #ff2d95;font:800 15px Arial,Helvetica,sans-serif;padding:8px 14px;cursor:pointer}
+.wallmsg{color:#d0106f;font-weight:700;min-height:1em}
+.wallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.wallcard{background:#fff;border:3px solid #ff2d95;padding:8px;text-align:center}
+.wallcard img{width:100%;height:auto;display:block}
+.wallcard p{margin:6px 0;font:800 13px Arial,Helvetica,sans-serif;color:#000;word-break:break-word}
+.wallcard button{background:#ff2d95;color:#fff;border:0;padding:6px 10px;font:800 13px Arial,Helvetica,sans-serif;cursor:pointer}
 .vspace{display:none;width:220px;flex:none}
 @media(min-width:1150px){.vspace{display:block}}
 .arch{position:fixed;inset:0;background:#fff repeating-conic-gradient(#cdcdcd 0 25%,#fff 0 50%) 0 0/42px 42px;z-index:5;overflow:auto;padding:18px max(3vw,16px) 32px}
@@ -824,6 +839,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
   <div class="suprow"><div class="socl"><a class="socf" href="https://www.instagram.com/_virus2020/" target="_blank" rel="noopener" aria-label="2SPIRITS creator fairy boy"><span class="socfairy" aria-hidden="true"></span></a><a class="socig" href="https://www.instagram.com/_virus2020/" target="_blank" rel="noopener" aria-label="Instagram: @_virus2020"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#000" stroke-width="2.2"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="#000" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.35" fill="#000"/></svg></a></div><section class="support" aria-label="Support 2SPIRITS"><a href="https://venmo.com/u/robin-virus" target="_blank" rel="noopener"><span class="supp-h">SUPPORT_2SPIRITS<span class="supp-click"> | Click here</span></span><span class="supp-c">“your donation means 2 much”</span></a></section><div class="socr"><a class="socig" href="mailto:virus2020inc@gmail.com" aria-label="Email: virus2020inc@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#000" stroke-width="2.2"/><rect x="6" y="7.5" width="12" height="9" rx="1" fill="none" stroke="#000" stroke-width="2"/><path d="M6.4 8l5.6 4.4L17.6 8" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg></a><a class="socf" href="https://www.instagram.com/_virus2020/" target="_blank" rel="noopener" aria-label="2SPIRITS creator fairy boy (right)"><span class="socfairy" aria-hidden="true"></span></a></div></div>
   <p class="msg" id="msg"></p>
 </main>
+<section class="wallv" id="wallV" hidden aria-label="Public wall"><div class="wallbar"><h2>Public wall</h2><button id="wallClose">Close</button></div><p class="wallmsg" id="wallMsg"></p><div class="wallgrid" id="wallGrid"></div></section>
 <div class="acsheet" id="acSheet" hidden role="dialog" aria-label="Account"><div class="acbox">
   <div id="acIn"><h3 style="margin-bottom:16px;white-space:nowrap" aria-label="Save your spirits"><span style="margin-right:0px">S</span><span style="margin-right:9px">a</span><span style="margin-right:-1px">v</span><span style="margin-right:4px">e</span><span style="margin-right:14px">&nbsp;</span><span style="margin-right:1px">y</span><span style="margin-right:-2px">o</span><span style="margin-right:7px">u</span><span style="margin-right:3px">r</span><span style="margin-right:16px">&nbsp;</span><span style="margin-right:-1px">s</span><span style="margin-right:5px">p</span><span style="margin-right:11px">i</span><span style="margin-right:0px">r</span><span style="margin-right:2px">i</span><span style="margin-right:8px">t</span><span style="margin-right:-2px">s</span><span style="margin-right:6px">…</span></h3>
   <label>Email<input id="acEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></label>
@@ -838,7 +854,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
   <button id="sheetClose">Done</button>
 </div>
 <section class="arch" id="arch" hidden aria-label="Archive">
-  <div class="bar"><h2 class="ah"><span class="lmb"><span class="lm" role="img" aria-label="_2SPIRITS"></span></span><span>Archive</span></h2><span class="gold"><span>Your last 25 spirits.</span><i class="fairy" aria-hidden="true"></i><span>Click one to edit it.</span></span><p class="favtot" id="favTotal" aria-live="polite"></p><span class="dlm" id="dlm" hidden><button id="dlMenu" aria-haspopup="true" aria-expanded="false">Download 5×5 grid ▾</button><span class="dlo" id="dlo" hidden><button id="dlGrid">White</button><button id="dlGridT">No backdrop (transparent)</button><button id="dlGridB">With backdrops</button></span></span><button id="arcBd" aria-pressed="false">Show backdrops</button><button id="arcView" aria-pressed="false">View as grid</button><span class="gsz" id="gsz" role="group" aria-label="Grid size"><button data-n="3" aria-pressed="false">3×3</button><button data-n="4" aria-pressed="false">4×4</button><button data-n="5" aria-pressed="true">5×5</button><button data-n="7" aria-pressed="false">7×7</button><button data-n="10" aria-pressed="false">10×10</button></span><button id="arcClose">Close</button><button id="favSwarm"><svg class="lk" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="lkgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f2c94c"/><stop offset=".6" stop-color="#b8860b"/><stop offset="1" stop-color="#f5d77a"/></linearGradient></defs><path class="shk" d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="url(#lkgf)" stroke-width="3"/><rect x="3" y="12" width="18" height="14" rx="2" fill="url(#lkgf)" stroke="#8a6206" stroke-width="1"/><rect x="11" y="17" width="2" height="5" rx="1" fill="#7a5406"/></svg><span>♡ Swarm favorites</span><span class="price"><i class="fmark cost"></i>15</span></button></div>
+  <div class="bar"><h2 class="ah"><span class="lmb"><span class="lm" role="img" aria-label="_2SPIRITS"></span></span><span>Archive</span></h2><span class="gold"><span>Your last 25 spirits.</span><i class="fairy" aria-hidden="true"></i><span>Click one to edit it.</span></span><p class="favtot" id="favTotal" aria-live="polite"></p><span class="dlm" id="dlm" hidden><button id="dlMenu" aria-haspopup="true" aria-expanded="false">Download 5×5 grid ▾</button><span class="dlo" id="dlo" hidden><button id="dlGrid">White</button><button id="dlGridT">No backdrop (transparent)</button><button id="dlGridB">With backdrops</button></span></span><button id="arcBd" aria-pressed="false">Show backdrops</button><button id="arcView" aria-pressed="false">View as grid</button><span class="gsz" id="gsz" role="group" aria-label="Grid size"><button data-n="3" aria-pressed="false">3×3</button><button data-n="4" aria-pressed="false">4×4</button><button data-n="5" aria-pressed="true">5×5</button><button data-n="7" aria-pressed="false">7×7</button><button data-n="10" aria-pressed="false">10×10</button></span><button id="arcClose">Close</button><button id="wallOpen" class="wallopen">Public wall</button><button id="favSwarm"><svg class="lk" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="lkgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f2c94c"/><stop offset=".6" stop-color="#b8860b"/><stop offset="1" stop-color="#f5d77a"/></linearGradient></defs><path class="shk" d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="url(#lkgf)" stroke-width="3"/><rect x="3" y="12" width="18" height="14" rx="2" fill="url(#lkgf)" stroke="#8a6206" stroke-width="1"/><rect x="11" y="17" width="2" height="5" rx="1" fill="#7a5406"/></svg><span>♡ Swarm favorites</span><span class="price"><i class="fmark cost"></i>15</span></button></div>
   <p class="msg" id="amsg" style="max-width:1100px;margin:0 auto 10px"></p>
   <div class="hist" id="hist"></div>
 </section>
@@ -864,6 +880,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
     <button id="vSaveAll">Save spirit</button>   <!-- only the whole spirit can be saved, never single parts (Paul's art) -->
     <button id="vFav" class="vfav" aria-pressed="false">♡ Favorite</button>
     <button id="vRen" class="vren" hidden>✎ Rename</button>
+    <button id="vPost" class="vpost" hidden>Post to the Wall</button>
   </div>
   <p class="msg" id="vmsg"></p>
 </section>
@@ -1904,7 +1921,18 @@ document.addEventListener('keydown',e=>{if($('flip').hidden)return;if(e.key==='E
   if(e.key.length===1&&/[\w .,!?-]/.test(e.key)&&fBuf.length<FMAX){fBuf+=e.key;fLast=null;fShow();e.preventDefault()}});
 $('vmsg').before($('flip'));$('flip').removeAttribute('role');
 $('vRen').onclick=()=>{if(!vch)return;fBuf=CNAMES[vch.seed]||'';fLast=null;fUp=true;fShow();$('fhint').textContent='Tap a key again to change the letter';$('flip').hidden=false;$('flip').scrollIntoView({behavior:'smooth',block:'nearest'});$('flip').querySelector('[data-k="2"]').focus({preventScroll:true})};
-{const _sv=syncVFav;syncVFav=function(){_sv.apply(this,arguments);$('vRen').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed))}}
+{const _sv=syncVFav;syncVFav=function(){_sv.apply(this,arguments);$('vRen').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed));$('vPost').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed)&&window.__wall&&window.__wall.signed());$('vPost').textContent='Post to the Wall'}}
+/* public wall: anyone can look; signed-in people can post a favorite, report a spirit, or remove their own */
+function openWall(){$('wallV').hidden=false;const g=$('wallGrid');g.textContent='Loading…';$('wallMsg').textContent='';
+  window.__wall.list().then(rows=>{g.textContent='';if(!rows.length){g.textContent='No spirits posted yet.';return}
+    rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}c.append(im);
+      const cap=document.createElement('p');cap.textContent=(row.recipe.cname?'_v20_'+row.recipe.cname:nameOf(row.recipe.seed))+' · '+row.display;c.append(cap);
+      const mine=window.__wall.me()===row.user_id,b=document.createElement('button');b.textContent=mine?'Remove':'Report';
+      b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);g.append(c)})})
+  .catch(e=>{g.textContent='';$('wallMsg').textContent=e.message})}
+$('wallOpen').onclick=openWall;$('wallClose').onclick=()=>{$('wallV').hidden=true};
+$('vPost').onclick=()=>{if(!vch)return;const b=$('vPost');b.textContent='Posting…';
+  window.__wall.post(Object.assign(chData(vch),{cname:CNAMES[vch.seed]||null})).then(()=>{b.textContent='Posted to the Wall ✓'}).catch(e=>{b.textContent=e.message})};
 }
 
 </script>
@@ -1966,6 +1994,14 @@ async function doAuth(make){const em=$a('acEmail').value.trim(),pw=$a('acPw').va
   catch(e){m.textContent=/invalid login/i.test(e.message)?'Wrong email or password.':/already registered|already exists/i.test(e.message)?'That email already has an account. Tap Sign in.':e.message}
   finally{$a('acSignIn').disabled=$a('acMake').disabled=false}}
 async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep(null);cloudReady=false;lastPush='';if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:H(t)}).catch(()=>{});closeSheet()}
+window.__wall={
+ signed:()=>!!ses,
+ me:()=>ses?ses.id:null,
+ async list(){const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall?select=id,user_id,display,recipe,reports&order=created_at.desc&limit=60',{headers:H(t)});if(!r.ok)throw new Error('The wall is not set up yet');return r.json()},
+ async post(recipe){const t=await token();if(!t||!ses)throw new Error('Sign in to post');const r=await fetch(SB+'/rest/v1/wall',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,display:'fan '+ses.id.slice(0,4),recipe:recipe})});if(!r.ok)throw new Error('Could not post, try again');},
+ async report(id){const r=await fetch(SB+'/rest/v1/rpc/report_wall',{method:'POST',headers:H(),body:JSON.stringify({wid:id})});if(!r.ok)throw new Error('Could not report, try again')},
+ async remove(id){const t=await token();const r=await fetch(SB+'/rest/v1/wall?id=eq.'+id,{method:'DELETE',headers:{...H(t),'Prefer':'return=minimal'}});if(!r.ok)throw new Error('Could not remove, try again')}
+};
 window.__openAcct=openSheet;$a('acctBtn').onclick=openSheet;$a('acClose').onclick=closeSheet;$a('acSignIn').onclick=()=>doAuth(false);$a('acMake').onclick=()=>doAuth(true);$a('acSignOut').onclick=signOut;
 $a('acPw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth(false)});
 $a('acSheet').addEventListener('click',e=>{if(e.target.id==='acSheet')closeSheet()});
