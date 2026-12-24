@@ -805,6 +805,8 @@ html.swlock .arch.fav .bar #favSwarm{background:#fff;color:#ff2d95;cursor:defaul
 .fbgrid{display:grid;gap:16px;max-width:760px;margin:0 auto;grid-template-columns:1fr 1fr}
 .fbc .fmark{height:130px;width:100%}
 .fbc.fbp .fmark{background:#ff2d95}
+/* sky blue fairy boy: awarded at 350 spirits */
+html.fbsky .purse .fmark{background:#87ceeb} .fbc.fbsky .fmark{background:#87ceeb}
 /* Interface cards in the logo room, and the black interface (bought once for 500 spirits) */
 .ifc .ifsw{display:block;width:62%;height:110px;margin:10px auto;border:3px solid #ff2d95;background:#fff}.ifc .ifsw.ichk{background:repeating-conic-gradient(#cdcdcd 0 25%,#fff 0 50%) 0 0/16px 16px}
 html.ichk body{background:#fff repeating-conic-gradient(#cdcdcd 0 25%,#fff 0 50%) 0 0/32px 32px}
@@ -813,7 +815,7 @@ html.ichk .stage{background:#fff repeating-conic-gradient(#cdcdcd 0 25%,#fff 0 5
 html.ipink:not(.t1):not(.t2):not(.t3):not(.t4):not(.t5):not(.tck):not(.tbk):not(.tbg):not(.tbf):not(.tbm):not(.tpf):not(.tpm) .top-lm{background:#fff!important}html.ipink.fbp .purse .fmark{background:#fff}html.ipink .btns .go{background:#fff;color:#ff2d95;border-color:#fff}html.ipink .btns button:not(.go){border-color:#fff}.ifc .ifsw.ichk,html.ichk,html.ichk body{background:#fff repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/24px 24px}
 html.idark,html.idark body{background:#000}html.idark main.lab,html.idark header.top{--ink:#fff;--mute:#aaa;--line:#fff;color:#fff}   /* only the home page turns light-on-dark; the Archive, Swarm and other pages keep their own colors */
 html.idark .btns button{border-color:#fff}html.idark .purse{color:#fff}html.idark .acct button{color:#fff}
-html.idark:not(.fbp):not(.fbl):not(.fble):not(.fbpe) .purse .fmark{background:#fff} .fbc.fbl .fmark{background:#7ce300} .fbc.fble .fmark{background:linear-gradient(180deg,#f0ffd0 0%,#c4ff6a 22%,#7ce300 48%,#4f9e00 58%,#93f02a 78%,#dcffa8 100%)} .fbc.fble:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(40,90,0,.3))} .fbc.fbpe .fmark{background:linear-gradient(180deg,#ffe3f3 0%,#ff8fcb 22%,#ff2d95 48%,#b8005f 58%,#ff5cae 78%,#ffd2ea 100%)} .fbc.fbpe:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(120,0,50,.3))} .fbc.shake{animation:gshake .5s ease}
+html.idark:not(.fbp):not(.fbl):not(.fble):not(.fbpe):not(.fbsky) .purse .fmark{background:#fff} .fbc.fbl .fmark{background:#7ce300} .fbc.fble .fmark{background:linear-gradient(180deg,#f0ffd0 0%,#c4ff6a 22%,#7ce300 48%,#4f9e00 58%,#93f02a 78%,#dcffa8 100%)} .fbc.fble:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(40,90,0,.3))} .fbc.fbpe .fmark{background:linear-gradient(180deg,#ffe3f3 0%,#ff8fcb 22%,#ff2d95 48%,#b8005f 58%,#ff5cae 78%,#ffd2ea 100%)} .fbc.fbpe:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(120,0,50,.3))} .fbc.shake{animation:gshake .5s ease}
 .fbc .lgn{flex-wrap:wrap;gap:2px 8px}.fbc .lgn small{flex-basis:100%}
 /* white fairy boy with a black stroke: unlocked by making an account */
 html.fbwh .purse .fmark{background:#fff}
@@ -1914,7 +1916,7 @@ window.spendSpirits=spendSpirits;
 if(ls.get('2s-swbought')){openSwarmLock(false);document.documentElement.classList.remove('nosw')}
 drawPurse();
 /* fairy boy logos: earned from the spirit counter, then kept for good. The pick colours the fairy boy beside the counter */
-const FAIRIES=[['','Classic',0],['fbwh','White',"acct"],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbp','Pink',250],['fbpe','Pink embossed',0,150]];   /* a string need = unlocked by making an account */   /* a 4th entry = bought with spirits instead of earned */
+const FAIRIES=[['','Classic',0],['fbwh','White',"acct"],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbp','Pink',250],['fbpe','Pink embossed',0,150],['fbsky','Sky blue',350]];   /* a string need = unlocked by making an account */   /* a 4th entry = bought with spirits instead of earned */
 const fbOwned=k=>!!ls.get('2s-fb-'+k);
 let fbBest=+(ls.get('2s-fbbest')||0)||0;
 function applyFairy(k){const r=document.documentElement;for(const f of FAIRIES)if(f[0])r.classList.toggle(f[0],f[0]===k)}
