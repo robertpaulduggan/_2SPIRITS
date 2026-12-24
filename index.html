@@ -1004,8 +1004,8 @@ function render(c,W,ch,clear,rec){
   c.save();if(FX){const fx=W/2,fy=hy+hh/2;c.translate(fx+FX[0]*hw,fy+FX[1]*hh);c.scale(FX[2],FX[2]);c.translate(-fx,-fy)}
   /* eyes are sized from the head's overall size (not just its width), so tall or narrow heads still get big superflat eyes */
   const Bz=Math.sqrt(hw*hh),gap=Math.min(hw*.3,Bz*(.21+jp(.02)))*(mac?1.3:1)*(o.emoji?.8:1),es=Bz*.31*j(.08)*(o.emoji?1.25:1)*(mac?1.7:rng(ch.seed^0x71e)()<.06?.55:1),   /* about 1 in 17: rare little-eyed spirit */
-    EW=(im,s)=>s*Math.max(.8,Math.min(1.45,Math.sqrt(im.width/im.height))),DF=ch.v>=7&&!ch.nohead&&!ch.flat&&/^head 1[78]\./.test(Hd.name||''),   /* the two pencil-drawn faces (head 17 and 18): new eyes sit right over the drawn eyes and cover them */
-    eyY=DF?hy+hh*.394:hy+hh*(o.eyeY+jp(.03)),span=2*gap+es;
+    EW=(im,s)=>s*Math.max(.8,Math.min(1.45,Math.sqrt(im.width/im.height))),DF=(ch.v>=7&&!ch.nohead&&!ch.flat&&/^head 1[78]\./.test(Hd.name||''))||(ch.v>=19&&!ch.nohead&&/^smile head/.test(Hd.name||'')),   /* v19: the smile heads have their eyes raised too, into the two holes */   /* the two pencil-drawn faces (head 17 and 18): new eyes sit right over the drawn eyes and cover them */
+    eyY=DF?hy+hh*(/^smile head/.test(Hd.name||'')?.37:.394):hy+hh*(o.eyeY+jp(.03)),span=2*gap+es;
   const C=get('blush');
   if(C){L.push({k:'blush',name:'Blush',img:C.img});const cy=eyY+es*.85;
     if(C.kind==='pair')dp('blush',C.img,W/2,cy,span*1.2*j(.08),0,false);
@@ -1081,7 +1081,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:18};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:19};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
