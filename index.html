@@ -1955,7 +1955,7 @@ window.spendSpirits=spendSpirits;
 if(ls.get('2s-swbought')){openSwarmLock(false);document.documentElement.classList.remove('nosw')}
 drawPurse();
 /* fairy boy logos: earned from the spirit counter, then kept for good. The pick colours the fairy boy beside the counter */
-const FAIRIES=[['','Classic',0],['fbwh','White',"acct"],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbp','Pink',250],['fbpe','Pink embossed',0,150],['fbsky','Sky blue',350]];   /* a string need = unlocked by making an account */   /* a 4th entry = bought with spirits instead of earned */
+const FAIRIES=[['','Classic',0],['fbwh','White',"acct"],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbp','Pink',250],['fbpe','Pink embossed',0,150],['fbsky','Sky',350]];   /* a string need = unlocked by making an account */   /* a 4th entry = bought with spirits instead of earned */
 const fbOwned=k=>!!ls.get('2s-fb-'+k);
 let fbBest=+(ls.get('2s-fbbest')||0)||0;
 function applyFairy(k){const r=document.documentElement;for(const f of FAIRIES)if(f[0])r.classList.toggle(f[0],f[0]===k)}
