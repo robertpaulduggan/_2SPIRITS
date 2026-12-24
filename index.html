@@ -1531,7 +1531,10 @@ function showSheet(blob,fn){if(sheetURL)URL.revokeObjectURL(sheetURL);sheetURL=U
   if(/^_v20-/.test(fn)){if(!lowBag.length)lowBag=['white','rainbow','holo'].sort(()=>Math.random()-.5);sw.className='shw low';lo.className='l-'+lowBag.pop();lo.style.webkitMaskImage=lo.style.maskImage=`url("${sheetURL}")`}
   /* the download page's caption: a random pink cursive phrase instead of the file name */
   const SHEET_LINES=["You’re Saving The Spirit. . .", "That’s The Spirit. . .", "2Spirit, 2 Times The Charm. . .", "Never 2 Much. . .", "2 You. . .", "2 Me. . .", "From You 2 Me. . .", "2 You, From Me. . .", "You Can Never Have 2 Many. . .", "2 & So On. . .", "2 & So Forth. . .", "What 2 You Think?", "2 Be Or Not 2 Be. . .", "2020- 2/22/2222", "Do You Want 2?", "As Easy As 2 + 2", "2Spirit. . .", "2020 Til Infinity. . .", "Thank You For Using _2SPIRIT", "Never 2 Many. . .", "Share It 2. . .", "Be You, Be 2. . .", "2 Good 2 Be True", "2 Means You. . .", "I’ve Got The Spirit In Me. . .", "The 2SPIRIT Is True. . .", "You Would 2. . .", "You Would 2 If You Were Me. . .", "2 times 2. . .", "Be 2 Good 2 Be True. . .", "2 Good 2 Be True. . ."];
-  {const sn=$('sheetName');sn.textContent='“'+SHEET_LINES[Math.floor(Math.random()*SHEET_LINES.length)]+'”';sn.style.cssText="font:400 26px 'Brush Script MT','Snell Roundhand',cursive;color:#ff2d95;-webkit-text-stroke:.3px #ff2d95"}
+  /* the phrases come out in a shuffled order: every phrase shows once before any repeats, and the same one never shows twice in a row */
+  let _sheetDeck=[],_sheetLast='';
+  function nextSheetLine(){if(!_sheetDeck.length){_sheetDeck=SHEET_LINES.slice();for(let i=_sheetDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[_sheetDeck[i],_sheetDeck[j]]=[_sheetDeck[j],_sheetDeck[i]]}if(_sheetDeck[0]===_sheetLast&&_sheetDeck.length>1)_sheetDeck.push(_sheetDeck.shift())}const v=_sheetDeck.shift();_sheetLast=v;return v}
+  {const sn=$('sheetName');sn.textContent='“'+nextSheetLine()+'”';sn.style.cssText="font:400 26px 'Brush Script MT','Snell Roundhand',cursive;color:#ff2d95;-webkit-text-stroke:.3px #ff2d95"}
   $('sheet').hidden=false;$('sheetClose').focus()}
 $('sheetClose').onclick=()=>{$('sheet').hidden=true};
 
