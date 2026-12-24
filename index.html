@@ -527,6 +527,8 @@ html.idark .socig svg circle[fill="#000"]{fill:#fff}
 .wallbar .lmb{display:block;width:100%;filter:drop-shadow(0 -1px 0 rgba(50,25,8,.9)) drop-shadow(0 1px 0 rgba(255,236,200,.75))}
 .wallbar .lm{display:block;width:100%;height:auto;aspect-ratio:3556/647;background:linear-gradient(180deg,#ff9fd0 0%,#ff2d95 45%,#c2135f 55%,#ff6fb8 80%,#ffd1e8 100%);-webkit-mask:url(logo-plain.png) center/contain no-repeat;mask:url(logo-plain.png) center/contain no-repeat}
 .wallbar button{background:#fff;color:#ff2d95;border:3px solid #ff2d95;font:800 15px Arial,Helvetica,sans-serif;padding:8px 14px;cursor:pointer}
+/* phones: the game logo takes the full width of the top; Close drops to the right under it */
+@media(max-width:600px){.wallbar{flex-wrap:wrap}.wallbar h2{flex:1 1 100%}.wallbar button{margin-left:auto}}
 .wallmsg{color:#d0106f;font-weight:700;min-height:1em}
 .wallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .wallcard{background:#fff;border:3px solid #ff2d95;padding:8px;text-align:center}
