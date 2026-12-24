@@ -2102,7 +2102,7 @@ async function doAuth(make){const em=$a('acEmail').value.trim(),pw=$a('acPw').va
     s.email=s.email||em;keep(s);$a('acPw').value='';m.textContent='';closeSheet();try{sessionStorage.removeItem('2s-synced')}catch(e){}await syncIn();checkUname()}
   catch(e){m.textContent=/invalid login/i.test(e.message)?'Wrong email or password.':/already registered|already exists/i.test(e.message)?'That email already has an account. Tap Sign in.':e.message}
   finally{$a('acSignIn').disabled=$a('acMake').disabled=false}}
-async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep(null);if(window.__syncWall)window.__syncWall();cloudReady=false;lastPush='';if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:H(t)}).catch(()=>{});closeSheet()}
+async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep(null);if(window.__syncWall)window.__syncWall();cloudReady=false;lastPush='';if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:H(t)}).catch(()=>{});closeSheet();setTimeout(()=>location.reload(),300)}   /* back to the loading screen */
 window.__wall={
  signed:()=>!!ses,
  me:()=>ses?ses.id:null,
