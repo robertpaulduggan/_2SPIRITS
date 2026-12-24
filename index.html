@@ -1903,7 +1903,7 @@ function closeSheet(){$a('acSheet').hidden=true;$a('acctBtn').focus()}
 async function doAuth(make){const em=$a('acEmail').value.trim(),pw=$a('acPw').value,m=$a('acMsg');
   if(!/^\S+@\S+\.\S+$/.test(em)){m.textContent='Type your email.';return}if(pw.length<6){m.textContent='Password needs at least 6 characters.';return}
   m.textContent=make?'Making your account…':'Signing in…';$a('acSignIn').disabled=$a('acMake').disabled=true;
-  try{const j=make?await auth('signup',{email:em,password:pw}):await auth('token?grant_type=password',{email:em,password:pw});const s=toSes(j);
+  try{const j=make?await auth('signup',{email:em,password:pw}):await auth('token?grant_type=password',{email:em,password:pw});const s=toSes(j);if(make)ls.set('2s-fb-fbwh','1');   /* making an account unlocks the white fairy boy, even before the email is confirmed */
     if(!s){m.textContent='Check your email to confirm your account, then sign in here.';return}
     s.email=s.email||em;keep(s);$a('acPw').value='';m.textContent='';closeSheet();try{sessionStorage.removeItem('2s-synced')}catch(e){}await syncIn()}
   catch(e){m.textContent=/invalid login/i.test(e.message)?'Wrong email or password.':/already registered|already exists/i.test(e.message)?'That email already has an account. Tap Sign in.':e.message}
