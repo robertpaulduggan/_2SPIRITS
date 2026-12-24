@@ -1960,11 +1960,11 @@ function freeBars(id){const g=document.getElementById(id);if(!g)return;const K='
   if(Array.isArray(seen)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)cards.forEach((b,i)=>{if(!b.classList.contains('locked')&&!seen.includes(String(i))){b.classList.add('freed');b.insertAdjacentHTML('beforeend',lockSvg());setTimeout(()=>b.classList.remove('freed'),2600)}});
   try{localStorage.setItem(K,JSON.stringify([...new Set([...(Array.isArray(seen)?seen:[]),...open])]))}catch(e){}}
 /* what each fairy boy adds to a spirit, shown once it is bought */
-const FBADD={fbl:'adds no glow',fble:'adds a lime green outer glow',fbp:'adds no glow',fbpe:'adds a pink outer glow',fbsky:'adds no glow'};
+const FBADD={fble:'adds a lime green outer glow',fbpe:'adds a pink outer glow'};
 function drawFairies(){const g=$('fbgrid'),pick=ls.get('2s-fbpick')||'';g.textContent='';
   for(const[k,name,need,cost]of FAIRIES){const acct=typeof need==='string',open=(cost||acct)?fbOwned(k):fbBest>=need,b=document.createElement('button');b.className='lgc fbc '+k+(open?'':' locked');b.setAttribute('aria-pressed',open&&k===pick);
     b.innerHTML='<span class="fbw">'+(open?'<i class="fmark"></i>':'')+'</span><span class="lgn"><span></span><small></small></span><div class="ants" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
-    b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=cost?(open?'Bought · '+FBADD[k]:'Buy for '+cost+' spirits'):acct?(open?'Unlocked':'Make an account'):need?'+'+need+' spirits award':'The original';
+    b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=cost?(open?'Bought'+(FBADD[k]?' · '+FBADD[k]:''):'Buy for '+cost+' spirits'):acct?(open?'Unlocked':'Make an account'):need?'+'+need+' spirits award':'The original';
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());if(!cost)b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',cost?'Locked fairy boy. Buy for '+cost+' spirits':acct?'Locked fairy boy. Make an account':'Locked fairy boy. Make '+need+' spirits')}else b.setAttribute('aria-label',name+' fairy boy');
     b.onclick=()=>{if(!open){if(!cost)return;if(spendSpirits(cost)){ls.set('2s-fb-'+k,'1');ls.set('2s-fbpick',k);applyFairy(k);drawFairies()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}applyFairy(k);ls.set('2s-fbpick',k);g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}freeBars('fbgrid')}
 applyFairy(ls.get('2s-fbpick')||'');fairyAward(false);
