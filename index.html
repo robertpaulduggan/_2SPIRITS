@@ -848,6 +848,9 @@ function splitPair(img){const w=img.width,h=img.height,d=img.getContext('2d').ge
   for(let x=Math.floor(w*.25);x<w*.75;x++){let s=0;for(let y=0;y<h;y+=2)if(d[(y*w+x)*4+3]>8){s=1;break}run=s?0:run+1;if(run>best){best=run;end=x}}
   const cut=best>2?Math.round(end-best/2):Math.round(w/2),L=trimC(img,0,cut),R=trimC(img,cut,w);return L&&R&&L.width>w*.15&&R.width>w*.15?[L,R]:null}
 /* "socket" eyes: plain round eyes (a filled circle with little detail inside), which sometimes get a smaller round eye drawn inside them */
+/* plain round or oval heads: a filled circle or egg shape without much detail */
+function isPlainRound(im){if(!im)return false;if(im._pr!==undefined)return im._pr;let ok=false;try{const ar=im.width/im.height;if(ar>.6&&ar<1.5){const n=40,c=mkC(n,n),x=c.getContext('2d');x.drawImage(im,0,0,n,n);const d=x.getImageData(0,0,n,n).data;let f=0,s=0,s2=0;
+  for(let i=0;i<n*n;i++){if(d[i*4+3]>140){f++;const l=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];s+=l;s2+=l*l}}const fill=f/(n*n),m=f?s/f:0,sd=f?Math.sqrt(Math.max(0,s2/f-m*m)):99;ok=fill>.72&&fill<.84&&sd<48}}catch(e){}return im._pr=ok}
 function isSocket(im){if(!im)return false;if(im._sock!==undefined)return im._sock;let ok=false;try{const w=im.width,h=im.height,ar=w/h;if(ar>.8&&ar<1.25){const n=40,c=mkC(n,n),x=c.getContext('2d');x.drawImage(im,0,0,n,n);const d=x.getImageData(0,0,n,n).data;let f=0,s=0,s2=0;
   for(let i=0;i<n*n;i++){if(d[i*4+3]>140){f++;const l=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];s+=l;s2+=l*l}}const fill=f/(n*n),m=f?s/f:0,sd=f?Math.sqrt(Math.max(0,s2/f-m*m)):99;ok=fill>.7&&fill<.86&&sd<26}}catch(e){}return im._sock=ok}
 function group(arr){const out=[],sides={};
@@ -895,6 +898,8 @@ function render(c,W,ch,clear,rec){
   const head=Hd.img,hs=Math.min(W*o.headSize/head.width,W*o.headSize/head.height)*j(.05)*(ch.flat?.84:ch.nohead?1.06:1)   /* headless: the whole square is the head, so the face fills it */,hw=head.width*hs,hh=head.height*hs,hy=W*(ch.flat?.545:ch.nohead?.55:.52)-hh/2;
   c.save();if(mac){const f=mProbe?[.4,.5,.5]:macroFit(ch);c.translate(W/2,W/2);c.scale(f[0],f[0]);c.translate(-f[1]*W,-f[2]*W)}
   const E=/music note/.test(Hd.name||'')||(/moon/i.test(Hd.name||'')&&(ch.seed>>>11)%20!==0)?null:get('ears');   /* moons: ears only about 1 in 20 */   /* no ears or horns on music notes */
+  /* plain round or oval heads with no ears: two small copies of the head itself sit behind it on the left and right, like ears */
+  if(!E&&ch.v>=8&&!ch.nohead&&!ch.flat&&ch.eyehead==null&&!/speaker|chain|mirror|bear|wreath|orb|aura|cap face/i.test(Hd.name||'')&&isPlainRound(head)){const ew=hw*.3,ey=hy+hh*.5;L.push({k:'ears',name:'Ears (head copies)',img:head});dp('ears',head,W/2-hw*.46,ey,ew,0,false);dp('ears',head,W/2+hw*.46,ey,ew,0,true)}
   if(E){L.push({k:'ears',name:'Ears',img:E.img});
     if(E.kind==='pair')dp('ears',E.img,W/2,hy+hh*(.47+jp(.04)),hw*.98*j(.1),0,false);
     else{const sock=/sock/i.test(E.name||'')   /* knee high sock ears: half size, tucked further behind the head */,thin=/neon|sketch/i.test(E.name||'')   /* the tall neon and sketch ears: any size from about a third to two thirds of the old size, never full size */,ew=hw*o.earSize*j(.15)*(sock?.5:thin?.35+((ch.seed>>>7)%100)/100*.3:1),ey=hy+hh*(o.earY+jp(.05)),ex=hw*(o.earX+jp(.03))*(sock?.8:1),t=o.earTilt+jp(.06);dp('ears',E.img,W/2-ex,ey,ew,E.img2?0:-t,false);dp('ears',E.img2||E.img,W/2+ex,ey,ew,E.img2?0:t,!E.img2)}}
@@ -974,7 +979,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:7};for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:8};for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
