@@ -1491,10 +1491,12 @@ let dl=null;
 /* saved PNGs with a backdrop get a small "2spirits by virus2020" on a random corner */
 /* @virus2020 playing while signed in: no watermark on their saves */
 function ownerPlay(){return !!(window.__wall&&window.__wall.signed())&&window.__myName==='virus2020'}
-function wmark(k){const x=k.getContext('2d'),W=k.width,H=k.height,txt='2spirits by virus2020',fs=Math.round(W*.03),pad=Math.round(W*.035),c=Math.floor(Math.random()*4);
-  x.save();x.font=`800 ${fs}px Arial,Helvetica,sans-serif`;const tw=x.measureText(txt).width,left=c%2===0,top=c<2;
-  x.globalAlpha=.9;x.shadowColor='rgba(40,12,4,.65)';x.shadowBlur=fs*.25;x.shadowOffsetY=2;x.fillStyle='#fff';x.textBaseline='alphabetic';
-  x.fillText(txt,left?pad:W-pad-tw,top?pad+fs:H-pad);x.restore()}
+function wmark(k){const imgs=[...document.querySelectorAll('#bootby img')].filter(im=>im.complete&&im.naturalWidth);if(!imgs.length)return;
+  const x=k.getContext('2d'),W=k.width,H=k.height,bw=Math.round(W*.26),bh=Math.round(bw*150/915),pad=Math.round(W*.035),c=Math.floor(Math.random()*4),left=c%2===0,top=c<2;
+  const ox=left?pad:W-pad-bw,oy=top?pad:H-pad-bh;   /* the loading screen byline, at its final spot, on a random corner */
+  x.save();x.globalAlpha=.9;x.shadowColor='rgba(40,12,4,.55)';x.shadowBlur=bw*.02;x.shadowOffsetY=2;
+  for(const im of imgs){const l=parseFloat(im.dataset.b)/100,t=parseFloat(im.style.top)/100,w=parseFloat(im.style.width)/100,h=parseFloat(im.style.height)/100;x.drawImage(im,ox+l*bw,oy+t*bh,w*bw,h*bh)}
+  x.restore()}
 $('save').onclick=async()=>{if(!cur)return;const k=mkC(2000,2000);{const ob=BD;BD=hBD;try{render(k.getContext('2d'),2000,cur)}finally{BD=ob}}if(hBD&&!ownerPlay())wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
   const n=nameOf(cur.seed).replace(/^_v20_/,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
   await saveOut(blob,`_v20-${n}.png`,msg)};
