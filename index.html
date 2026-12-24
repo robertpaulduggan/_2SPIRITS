@@ -892,8 +892,18 @@ function group(arr){const out=[],sides={};
 
 /* placement as fractions of the head's box, tuned for the kit. Ears sit on the left and right sides at eye level, like human ears, never on top like horns */
 const O={headSize:.83,eyeY:.47,eyeGap:.19,eyeSize:.24,browY:.17,browSize:1.05,noseY:.6,noseSize:.12,mouthY:.74,mouthSize:.34,earX:.5,earY:.47,earSize:.3,earTilt:.08,jitter:.18,mismatch:.35};
+/* lime embossed fairy boy: spirits made while it is picked get a lime glow behind each part (v10) */
+let LIME=false;const limeCache=new WeakMap();
+function limeHalo(img){if(limeCache.has(img))return limeCache.get(img);
+  const pad=Math.round(Math.max(img.width,img.height)*.1),t=mkC(img.width,img.height),tx=t.getContext('2d');
+  tx.drawImage(img,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle='#b8ff3a';tx.fillRect(0,0,t.width,t.height);
+  const k=mkC(img.width+2*pad,img.height+2*pad),g=k.getContext('2d');g.globalAlpha=.3;
+  for(let a=0;a<16;a++){const th=a/16*Math.PI*2;g.drawImage(t,pad+Math.cos(th)*pad,pad+Math.sin(th)*pad)}
+  const H={c:k,pad};limeCache.set(img,H);return H}
 function drawPart(c,img,cx,cy,s,rot,flip,fitMax){const k=fitMax?s/Math.max(img.width,img.height):s/img.width,w=img.width*k,h=img.height*k;
-  c.save();c.translate(cx,cy);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.drawImage(img,-w/2,-h/2,w,h);c.restore()}
+  c.save();c.translate(cx,cy);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);
+  if(LIME){const H=limeHalo(img),q=w/img.width;c.drawImage(H.c,-w/2-H.pad*q,-h/2-H.pad*q,H.c.width*q,H.c.height*q)}
+  c.drawImage(img,-w/2,-h/2,w,h);c.restore()}
 let BD=null;let HID=new Set(['bg']);const VHID=new Set(['bg']);let LAYERS=[];
 /* which parts a sprite gets: always a head, and at least four parts in all */
 const OPT=[['eyes',.92],['mouths',.8],['brows',.6],['noses',.5],['ears',.5],['blush',.45]];
@@ -914,6 +924,7 @@ function macroFit(ch){if(MFIT.has(ch))return MFIT.get(ch);const n=480,z=.4,k=mkC
   if(b>=0){const half=Math.max(n/2-a,b+1-n/2)+1;f=[Math.min(.94/(2*half/n/z),.94/((u-t+3)/n/z)),.5,((t+u+1)/2/n-.5)/z+.5]}
   MFIT.set(ch,f);return f}
 function render(c,W,ch,clear,rec){
+  LIME=!!(ch.lime&&ch.v>=10);
   const mac=!!(ch.macro&&ch.nohead&&!ch.flat);
   const o=ch.flat?Object.assign({},O,{jitter:O.jitter*.45,eyeSize:O.eyeSize*1.45,eyeGap:O.eyeGap*1.18,mouthSize:O.mouthSize*1.4,noseSize:O.noseSize*1.5,eyeY:O.eyeY-.02,mouthY:O.mouthY+.03}):ch.nohead?Object.assign({},O,{jitter:O.jitter*.45}):ch.v>=5&&(ch.seed>>>9)%100<65?Object.assign({},O,{emoji:1,eyeY:O.eyeY+.01,mouthSize:O.mouthSize*1.25,mouthY:O.mouthY-.04,noseSize:O.noseSize*1.2,browY:O.browY+.03}):O,   /* about 2 in 3 new spirits get emoji proportions: bigger eyes set closer, a bigger mouth pulled up closer. flat colour squares: bigger, bolder features so the face holds up against the big flat field */r=rng(ch.seed),j=a=>1+(r()*2-1)*a*o.jitter,jp=a=>(r()*2-1)*a*o.jitter,on=partsFor(ch),get=k=>on.has(k)&&KIT[k].length?KIT[k][ch[k]%KIT[k].length]:null;
   const L=[],dp=(k,...a)=>{if(!HID.has(k))drawPart(c,...a)};
@@ -924,7 +935,7 @@ function render(c,W,ch,clear,rec){
   /* flat colour heads: the whole square is one muted colour and the face sits on it like a profile picture */
   if(ch.flat&&!HID.has('heads')){L.push({k:'heads',name:'Colour',img:null});c.fillStyle=ch.flat;const fs=W*.74;c.fillRect(W/2-fs/2,W*.53-fs/2,fs,fs);if(ch.stk){c.strokeStyle=ch.stk;c.lineWidth=W*.03;c.lineJoin='round';c.strokeRect(W/2-fs/2,W*.53-fs/2,fs,fs)}}   /* a colour square the size of a head, not the whole box */
   if(ch.nohead&&!ch.flat&&!BD&&ch._bd&&!ch.bdoff){L.push({k:'backdrop',name:'Backdrop',img:ch._bd.swatch});if(!HID.has('backdrop'))drawBackdrop(c,W,ch._bd)}
-  const Hd=ch.nohead?{img:{width:1,height:1}}:ch.eyehead!=null&&eyeSides().length?{img:eyeSides()[ch.eyehead%eyeSides().length],name:'eye head'}:get('heads');if(!Hd){if(rec)LAYERS=L;return}
+  const Hd=ch.nohead?{img:{width:1,height:1}}:ch.eyehead!=null&&eyeSides().length?{img:eyeSides()[ch.eyehead%eyeSides().length],name:'eye head'}:get('heads');if(!Hd){LIME=false;if(rec)LAYERS=L;return}
   const head=Hd.img,hs=Math.min(W*o.headSize/head.width,W*o.headSize/head.height)*j(.05)*(ch.flat?.84:ch.nohead?1.06:1)   /* headless: the whole square is the head, so the face fills it */,hw=head.width*hs,hh=head.height*hs,hy=W*(ch.flat?.545:ch.nohead?.55:.52)-hh/2;
   c.save();if(mac){const f=mProbe?[.4,.5,.5]:macroFit(ch);c.translate(W/2,W/2);c.scale(f[0],f[0]);c.translate(-f[1]*W,-f[2]*W)}
   const E=/music note/.test(Hd.name||'')||(/moon/i.test(Hd.name||'')&&(ch.seed>>>11)%20!==0)?null:get('ears');   /* moons: ears only about 1 in 20 */   /* no ears or horns on music notes */
@@ -960,11 +971,11 @@ function render(c,W,ch,clear,rec){
       L.push({k:'eyes',name:mix?'Eyes, mismatched':'Eyes',img:a,img2:b});const ecap=hw*(mac?.58:ch.v>=6?.34:.4),wa0=Math.min(ecap,EW(a,es)),wb0=Math.min(ecap,EW(b,es)),wm=(wa0+wb0)/2,wa=wa0*.35+wm*.65,wb=wb0*.35+wm*.65,   /* mismatched eyes come out close to the same size so the face reads balanced */
       g2=Math.min(hw*(mac?.42:.32),Math.max(gap,(wa+wb)/4+Bz*.03));const dfa=DF?Math.max(wa,hw*(ch.v>=9?.36:.27)):wa,dfb=DF?Math.max(wb,hw*(ch.v>=9?.36:.27)):wb,xa=DF?W/2-hw*.176:W/2-g2,xb=DF?W/2+hw*.206:W/2+g2;/* the same single eye on both sides: mirror the right one, only about 1 in 20 keep both facing the same way */
       const fb=a===b&&E1.kind!=='lr'&&E1.kind!=='pair'&&q()>=.05;
-      dp('eyes',a,xa,eyY,dfa,0,false);dp('eyes',b,xb,eyY,dfb,0,fb);
+      dp('eyes',a,xa,eyY,dfa,0,false);const eyB=eyY-(ch.v>=10?dfb*.12:0);dp('eyes',b,xb,eyB,dfb,0,fb);
       /* plain round eyes: about 4 in 10 times, a smaller round eye (an orb or a speaker) sits inside each one */
       {const iris=KIT.eyes.filter(e=>/orb|speaker/i.test(e.name||'')&&e.kind!=='pair').map(e=>e.img);
        if(ch.v>=5&&iris.length&&!iris.includes(a)&&!iris.includes(b)&&isSocket(a)&&isSocket(b)&&q()<.4){const ir=iris[Math.floor(q()*iris.length)],k=.5+q()*.15;
-         L.push({k:'eyes',name:'Inner eyes',img:ir});dp('eyes',ir,xa,eyY+dfa*.03,dfa*k,0,false);dp('eyes',ir,xb,eyY+dfb*.03,dfb*k,0,true)}}}}
+         L.push({k:'eyes',name:'Inner eyes',img:ir});dp('eyes',ir,xa,eyY+dfa*.03,dfa*k,0,false);dp('eyes',ir,xb,eyB+dfb*.03,dfb*k,0,true)}}}}
   else if(E1){if(E1.kind==='pair'){L.push({k:'eyes',name:'Eyes',img:E1.img});dp('eyes',E1.img,W/2,eyY,span*.9*j(.08),0,false)}
     else{const halves=KIT.eyes.filter(e=>e.kind!=='pair'&&e!==E1);let E2=E1;if(halves.length&&r()<o.mismatch)E2=halves[ch.eyes2%halves.length];
       const R=E2.kind==='lr'?E2.img2:E2.img;L.push({k:'eyes',name:E2===E1?'Eyes':'Eyes, mismatched',img:E1.img,img2:R});
@@ -977,7 +988,7 @@ function render(c,W,ch,clear,rec){
   const M=get('mouths');if(M){L.push({k:'mouths',name:'Mouth',img:M.img});let my=hy+hh*(o.mouthY+(mac?.19:0)+jp(.03)),mw=hw*o.mouthSize*(mac?2.15:1)*j(.15);const mask=ch.v>=8&&/^mouth 5\.png$/i.test(M.name||'');if(mask)mw*=1.6;   /* the gas mask mouth reads better big: 1.6x on new spirits */
     if(v6){mw=Math.min(mw,span*(mask?1.25:.8));const mh=mw*M.img.height/M.img.width;my=Math.max(my,eyY+es*.55+mh*.5);my=Math.min(my,hy+hh*.9-mh*.5)}if(DF&&ch.v>=9){mw=Math.min(Math.max(mw,hw*.34),hw*.46);my=hy+hh*.672}   /* drawn-face heads: the mouth sits right over the drawn mouth and covers it */
     dp('mouths',M.img,W/2,my,mw,0,false)}
-  c.restore();c.restore();
+  c.restore();c.restore();LIME=false;
   if(rec)LAYERS=L;
 }
 
@@ -1011,7 +1022,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:9};for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:10};if(document.documentElement.classList.contains('fble'))ch.lime=true;for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
