@@ -435,6 +435,7 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .bdw.on:hover .bdx,.bdw.on:focus-within .bdx{display:grid}
 @media(hover:none){.bdw.on .bdx{display:grid}}
 .runner{position:fixed;left:0;top:0;pointer-events:none;z-index:30;will-change:transform}
+.srain{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.srain img{position:absolute;left:0;top:0;height:auto;will-change:transform}
 .sheet{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
 .sheet[hidden]{display:none}
 .sheet img{box-sizing:border-box;max-width:min(92vw,calc(100vw - 40px),720px);max-height:66vh;width:auto;height:auto;border:1px solid #000;background:repeating-conic-gradient(#cdcdcd 0 25%,#fff 0 50%) 0 0/24px 24px;-webkit-touch-callout:default;user-select:auto}
@@ -1229,7 +1230,7 @@ function nudgeBd(){if(triedBd||document.querySelector('.bdnudge')||!$('arch').hi
   n.textContent='Try a backdrop!';$('bdw').append(n);const b=$('hbd');b.classList.remove('flick');void b.offsetWidth;b.classList.add('flick');
   nudgeT=setTimeout(nudgeOff,7000);setTimeout(()=>addEventListener('pointerdown',nudgeOff,{once:true}),400)}
 let made=(()=>{let m=0;try{m=+(localStorage.getItem('2s-made')||0)||0;if(!m)m=+(localStorage.getItem('2s-purse')||0)||0;m=Math.max(m,+(localStorage.getItem('2s-lgbest')||0)||0)}catch(e){}return m})(),nextParade=12;   /* made = every spirit ever made on this account (synced as the highest value, so logo unlocks never drop) */   /* parade at 12, then again only every 75–100 spirits, for people really using it */
-function next(){if(!KIT.heads.length)return;const ch=fresh();made++;try{localStorage.setItem('2s-made',made)}catch(e){}addSpirits(1);levelUp();mine.push(ch);if(mine.length>50)mine.shift();if(qShown){qShown=false;firstIn=true}swarmGate();if(made===dykAt)setTimeout(dyk,1200);if(made===5&&!triedBd)setTimeout(nudgeBd,700);$('go').textContent='+ New spirit';{const r=document.documentElement;if(r.classList.contains('q0')){r.classList.remove('q0');r.classList.add('q1');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.remove('q1')))}}if(made===nextParade){nextParade+=75+Math.floor(Math.random()*26);setTimeout(parade,900)}if(hBD){ch.bdi=randBd(hBD.i);checkBdSecret(ch.bdi)}hist.push({ch,...thumbsOf(ch)});if(hist.length>49)hist.shift();   /* the Archive keeps the last 49, enough for a 7x7 grid */pos=hist.length-1;renderHist();show(ch,true);$('hint').textContent=''}
+function next(){if(!KIT.heads.length)return;const ch=fresh();made++;try{localStorage.setItem('2s-made',made)}catch(e){}addSpirits(1);levelUp();mine.push(ch);if(mine.length>50)mine.shift();if(qShown){qShown=false;firstIn=true}swarmGate();if(made===dykAt)setTimeout(dyk,1200);if(made===5&&!triedBd)setTimeout(nudgeBd,700);$('go').textContent='+ New spirit';{const r=document.documentElement;if(r.classList.contains('q0')){r.classList.remove('q0');r.classList.add('q1');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.remove('q1')))}}if(made===nextParade){nextParade+=75+Math.floor(Math.random()*26);setTimeout(parade,900)}setTimeout(rainCheck,2200);if(hBD){ch.bdi=randBd(hBD.i);checkBdSecret(ch.bdi)}hist.push({ch,...thumbsOf(ch)});if(hist.length>49)hist.shift();   /* the Archive keeps the last 49, enough for a 7x7 grid */pos=hist.length-1;renderHist();show(ch,true);$('hint').textContent=''}
 $('go').onclick=next;
 $('back').onclick=()=>{if(pos<=0||!hist[pos-1])return;pos--;show(hist[pos].ch,true);syncHeart()};
 function syncBack(){const b=$('back');if(b)b.disabled=pos<=0}
@@ -1678,6 +1679,15 @@ function fairyRain(){const u=plusFairyUrl();if(!u||raining||matchMedia('(prefers
   for(let i=0;i<n;i++){const s=(w<600?58:80)*(.65+Math.random()*.9),im=new Image();im.src=u;im.alt='';im.style.width=s+'px';im.style.left=((i*.618034%1)*(w+s*.4)-s*.7)+'px';box.append(im);
     const d=(Math.random()-.5)*40;all.push(im.animate([{transform:`translate(0,${h+10}px)`},{transform:`translate(${d}px,${-s-20}px)`}],{duration:1700+Math.random()*1500,delay:Math.random()*1500,easing:'linear',fill:'both'}).finished)}
   Promise.allSettled(all).then(()=>{box.remove();raining=false})}
+/* spirit rain: now and then a shower of your own spirits falls behind the page. The first one comes after 25–75 spirits, then again 25–75 spirits later */
+function rainCheck(){let t=+ls.get('2s-rainAt')||0;if(!t){t=25+Math.floor(Math.random()*51);if(t<=made)t=made+1+Math.floor(Math.random()*25);ls.set('2s-rainAt',t)}if(made<t)return;ls.set('2s-rainAt',made+25+Math.floor(Math.random()*51));spiritRain()}
+function spiritRain(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!hist.length)return;
+  const box=document.createElement('div');box.className='srain';box.setAttribute('aria-hidden','true');document.body.prepend(box);
+  const w=innerWidth,h=innerHeight,n=w<600?22:34,all=[];
+  for(let i=0;i<n;i++){const e=hist[Math.floor(Math.random()*hist.length)],im=new Image();im.src=e.run;im.alt='';const s=(w<600?56:76)*(.7+Math.random()*.7);im.style.width=s+'px';im.style.left=(Math.random()*(w+s)-s*.5)+'px';box.append(im);
+    const sp=(Math.random()-.5)*60,rot=(Math.random()-.5)*160;
+    all.push(im.animate([{transform:`translate(0,${-s-20}px) rotate(0deg)`},{transform:`translate(${sp}px,${h+20}px) rotate(${rot}deg)`}],{duration:2800+Math.random()*2200,delay:Math.random()*2200,easing:'linear',fill:'both'}).finished)}
+  Promise.allSettled(all).then(()=>box.remove())}
 function pressSwarm(btn,fav){if(fav&&!favs.length)return;if(document.documentElement.classList.contains('swlock')){
     /* Swarm costs 15 spirits, paid once and kept for good */
     if(spendSpirits(15)){ls.set('2s-swbought','1');openSwarmLock(true);return}
