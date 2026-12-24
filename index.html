@@ -1353,7 +1353,7 @@ function renderHist(){const box=$('hist');box.textContent='';arcGate();try{const
   if(!hist.length){const p=document.createElement('p');p.textContent='Spirits you make will be kept here.';box.append(p);return}
   lineup(hist).forEach(h=>{const i=hist.indexOf(h),b=document.createElement('button'),im=document.createElement('span'),nm=document.createElement('span');
     im.className='im';im.style.backgroundImage=`url(${h.thumb})`;if(!favMode&&favs.some(f=>f.ch.seed===h.ch.seed)){im.insertAdjacentHTML('beforeend','<svg class="fh" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z"/></svg>');b.dataset.fav='1'}if(arcBdOn)thumbBd(h).then(u=>{if(arcBdOn)im.style.backgroundImage=`url(${u})`});nm.className='nm';setName(h.ch.seed,nm);tintName(h.ch,nm);b.append(im,nm);b.title=nameOf(h.ch.seed);b.setAttribute('aria-label','Bring back '+nameOf(h.ch.seed)+(b.dataset.fav?', favorited':''));if(i===pos)b.classList.add('on');
-    b.onclick=()=>openView(h.ch,arcBdOn);box.append(b)})}
+    b.onclick=()=>{openView(h.ch,arcBdOn);vArch=true;syncVFav()};box.append(b)})}
 /* once, somewhere between the 20th and 40th spirit: a fun fact about the names */
 let favMode=false;const HIST=hist,POS=()=>pos;
 window.S2={HIST,KIT,thumbsOf:c=>thumbsOf(c),renderHist:()=>renderHist(),arcGate:()=>arcGate(),setPos:v=>{pos=v}};   /* lets the account script put saved spirits back in the Archive */
@@ -1454,7 +1454,8 @@ let vch=null;const vcv=$('vcv'),vctx=vcv.getContext('2d');
 let vBD=null,bdN=0;
 function withV(fn){const keep=HID,kb=BD;HID=VHID;BD=vBD;try{return fn()}finally{HID=keep;BD=kb}}
 function paintView(){withV(()=>render(vctx,1000,vch,undefined,true));$('vstage').classList.toggle('nobg',VHID.has('bg')&&!(vBD&&!VHID.has('backdrop')));renderLayers()}
-function openView(ch,withBd){$('view').classList.remove('nolayers');$('vposted').hidden=true;$('flip').hidden=true;setTimeout(refit,60);if(ch.nohead&&!ch.flat&&!ch.bdoff)withBd=true;vch=ch;vBD=null;bdN=0;$('vBd').textContent='Add backdrop';$('vBdOff').hidden=true;if(withBd)bdFor(bdIndexOf(ch),ch).then(b=>{if(vch!==ch)return;vBD=b;VHID.delete('backdrop');$('vBd').textContent='New backdrop';$('vBdOff').hidden=false;paintView()});VHID.clear();VHID.add('bg');$('arch').hidden=true;$('view').hidden=false;tintName(ch,$('vname'));setName(ch.seed,$('vname'));paintView();$('vArc').focus({preventScroll:true});$('view').scrollTop=0}
+let vArch=false;   /* the spirit was opened from the archive: it can be posted to the wall even if it isn't a favorite */
+function openView(ch,withBd){vArch=false;$('view').classList.remove('nolayers');$('vposted').hidden=true;$('flip').hidden=true;setTimeout(refit,60);if(ch.nohead&&!ch.flat&&!ch.bdoff)withBd=true;vch=ch;vBD=null;bdN=0;$('vBd').textContent='Add backdrop';$('vBdOff').hidden=true;if(withBd)bdFor(bdIndexOf(ch),ch).then(b=>{if(vch!==ch)return;vBD=b;VHID.delete('backdrop');$('vBd').textContent='New backdrop';$('vBdOff').hidden=false;paintView()});VHID.clear();VHID.add('bg');$('arch').hidden=true;$('view').hidden=false;tintName(ch,$('vname'));setName(ch.seed,$('vname'));paintView();$('vArc').focus({preventScroll:true});$('view').scrollTop=0}
 const closeView=()=>{$('view').hidden=true};
 $('vArc').onclick=()=>{closeView();openArc()};
 $('vHome').onclick=()=>{closeView();$('arcBtn').focus()};
@@ -2042,7 +2043,7 @@ function saveRename(){if(!vch)return;const v=$('rnIn').value.trim().replace(/\s+
 $('rnIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();saveRename()}else if(e.key==='Escape'){closeRename()}});
 $('rnSave').onclick=saveRename;$('rnCancel').onclick=closeRename;
 $('vRen').onclick=()=>{if(!vch)return;$('rnIn').value=CNAMES[vch.seed]||'';$('rnMsg').textContent='';$('flip').hidden=false;$('flip').scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>$('rnIn').focus({preventScroll:true}),60)};
-{const _sv=syncVFav;syncVFav=function(){_sv.apply(this,arguments);$('vRen').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed));$('vPost').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed)&&window.__wall&&window.__wall.signed());$('vPost').textContent='Post to the Wall'}}
+{const _sv=syncVFav;syncVFav=function(){_sv.apply(this,arguments);$('vRen').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed));$('vPost').hidden=!(vch&&(favs.some(f=>f.ch.seed===vch.seed)||vArch)&&window.__wall&&window.__wall.signed());$('vPost').textContent='Post to the Wall'}}
 /* public wall: anyone can look; signed-in people can post a favorite, report a spirit, or remove their own */
 const CMT_EXTRA=['nigga','niggas','niggers','fucker','fuckers','fucking','motherfucker'];
 function cmtBad(v){return String(v||'').toLowerCase().split(/[^a-z0-9@$]+/).some(w=>{const t=w.replace(/@/g,'a').replace(/\$/g,'s').replace(/[0-9]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b'})[c]||c).replace(/[^a-z]/g,'');return !!t&&(BADWORDS.some(b=>t===b||t===b+'s'||t===b+'er'||t===b+'ers'||t===b+'ing'||t===b+'ed')||CMT_EXTRA.includes(t))})}
