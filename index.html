@@ -1494,9 +1494,14 @@ function ownerPlay(){return !!(window.__wall&&window.__wall.signed())&&window.__
 function wmark(k){const imgs=[...document.querySelectorAll('#bootby img')].filter(im=>im.complete&&im.naturalWidth);if(!imgs.length)return;
   const x=k.getContext('2d'),W=k.width,H=k.height,bw=Math.round(W*.26),bh=Math.round(bw*150/915),pad=Math.round(W*.035),c=Math.floor(Math.random()*4),left=c%2===0,top=c<2;
   const ox=left?pad:W-pad-bw,oy=top?pad:H-pad-bh;   /* the loading screen byline as it first reads (by @_VIRUS2020), on a random corner */
-  x.save();const draw=()=>{for(const im of imgs){const l=parseFloat(im.dataset.a)/100,t=parseFloat(im.style.top)/100,w=parseFloat(im.style.width)/100,h=parseFloat(im.style.height)/100;x.drawImage(im,ox+l*bw,oy+t*bh,w*bw,h*bh)}};
-  x.globalAlpha=1;x.shadowOffsetX=0;x.shadowOffsetY=0;x.shadowColor='rgba(255,255,255,1)';x.shadowBlur=bw*.06;draw();draw();   /* white outer glow, drawn twice so it reads on busy backdrops */
-  x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;x.globalAlpha=.95;draw();
+  const byl=document.createElement('canvas');byl.width=bw;byl.height=bh;const b=byl.getContext('2d');
+  for(const im of imgs){const l=parseFloat(im.dataset.a)/100,t=parseFloat(im.style.top)/100,w=parseFloat(im.style.width)/100,h=parseFloat(im.style.height)/100;b.drawImage(im,l*bw,t*bh,w*bw,h*bh)}
+  const wh=document.createElement('canvas');wh.width=bw;wh.height=bh;const wc=wh.getContext('2d');wc.drawImage(byl,0,0);wc.globalCompositeOperation='source-in';wc.fillStyle='#fff';wc.fillRect(0,0,bw,bh);   /* the same byline, all white */
+  x.save();
+  const R=Math.max(4,bw*.03);
+  for(let a=0;a<16;a++)x.drawImage(wh,ox+Math.cos(a*Math.PI/8)*R,oy+Math.sin(a*Math.PI/8)*R);   /* solid white outline */
+  x.shadowColor='rgba(255,255,255,1)';x.shadowBlur=bw*.12;x.shadowOffsetX=0;x.shadowOffsetY=0;for(let n=0;n<3;n++)x.drawImage(wh,ox,oy);   /* strong soft white glow */
+  x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;x.drawImage(byl,ox,oy);
   x.restore()}
 $('save').onclick=async()=>{if(!cur)return;const k=mkC(2000,2000);{const ob=BD;BD=hBD;try{render(k.getContext('2d'),2000,cur)}finally{BD=ob}}if(hBD&&!ownerPlay())wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
   const n=nameOf(cur.seed).replace(/^_v20_/,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
