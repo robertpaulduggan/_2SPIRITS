@@ -2018,7 +2018,7 @@ window.__uname={
 function openUname(){$a('unV').hidden=false;$a('unMsg').textContent='';setTimeout(()=>$a('unIn').focus(),50)}
 async function checkUname(){if(!ses)return;let u;try{u=await window.__uname.mine()}catch(e){return}if(!u)openUname()}
 async function saveUname(){const v=$a('unIn').value.trim().toLowerCase(),m=$a('unMsg');
-  if(!/^[a-z0-9_]{3,16}$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores.';return}
+  if(!/^[a-z0-9](?:[a-z0-9_]{1,14}[a-z0-9])?$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores. No underscore at the start or end.';return}
   if(window.__badName&&window.__badName(v)){m.textContent="That username isn't allowed.";return}
   m.textContent='Saving…';try{await window.__uname.set(v);$a('unV').hidden=true}catch(e){m.textContent=e.message}}
 $a('unSave').onclick=saveUname;$a('unIn').addEventListener('keydown',e=>{if(e.key==='Enter')saveUname()});
