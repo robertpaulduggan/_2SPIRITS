@@ -455,6 +455,10 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .view[hidden]{display:none}
 .view .stage{cursor:default}
 .vbtns{flex-wrap:wrap}.vbtns button{flex:1 1 30%}
+/* spirit page buttons: an even two-column grid, Favorite and Rename full width */
+.vbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:var(--w)}
+.vbtns button{flex:none!important;min-height:52px;margin:0;font-size:16px;line-height:1.15;padding:6px 8px;white-space:normal}
+.vbtns .vfav,.vbtns .vren{grid-column:1/-1}
 .vspace{display:none;width:220px;flex:none}
 @media(min-width:1150px){.vspace{display:block}}
 .arch{position:fixed;inset:0;background:#fff repeating-conic-gradient(#cdcdcd 0 25%,#fff 0 50%) 0 0/42px 42px;z-index:5;overflow:auto;padding:18px max(3vw,16px) 32px}
