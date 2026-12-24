@@ -541,6 +541,10 @@ html.idark .socig{color:#fff}
 .view.nolayers .layers{display:none}
 /* layers: a one time 75 spirit unlock */
 html:not(.layown) .view .layers .lh,html:not(.layown) .view #vlayers{display:none}
+.lh.layTog{width:100%;background:none;border:0;border-bottom:1px solid #444;color:inherit;font:700 inherit;font-family:inherit;font-size:inherit;text-align:left;cursor:pointer}
+.layarr{display:inline-block;margin-left:6px;transition:transform .2s}
+.layers.layclosed .layarr{transform:rotate(-90deg)}
+.layers.layclosed #vlayers,.layers.layclosed .laybuy{display:none!important}
 .laybuy{display:none;width:100%;margin:6px 0;padding:11px 10px;font:800 14px Arial,Helvetica,sans-serif;color:#2b2b2b;cursor:pointer;border:1px solid #5a5a5a;border-radius:4px;background:linear-gradient(180deg,#f4f4f4 0%,#d9d9d9 45%,#bdbdbd 55%,#cfcfcf 100%);text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(0,0,0,.25);box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -2px 2px rgba(0,0,0,.22),0 3px 0 #7a7a7a,0 5px 6px rgba(0,0,0,.35)}.laybuy:active{transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.25),0 1px 0 #7a7a7a,0 2px 3px rgba(0,0,0,.3)}
 html:not(.layown) .laybuy{display:block}
 .laybuy.shake{animation:gshake .5s ease}
@@ -953,7 +957,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
       <div class="name" id="vname"></div>
     </div></div>
     <aside class="layers" aria-label="Layers">
-      <div class="lh"><span>Layers</span><span class="mut">Normal · 100%</span></div>
+      <button class="lh layTog" id="layToggle" type="button" aria-expanded="true"><span>Layers</span><span class="mut">Normal · 100% <span class="layarr" aria-hidden="true">▾</span></span></button>
       <button id="layBuy" class="laybuy" type="button">Unlock layers · 75 spirits</button>
       <div id="vlayers"></div>
     </aside>
@@ -2008,6 +2012,10 @@ const layOwned=()=>!!ls.get('2s-layersbought');
 function applyLayers(){document.documentElement.classList.toggle('layown',layOwned())}
 applyLayers();
 $('layBuy').onclick=()=>{if(layOwned())return;if(spendSpirits(75)){ls.set('2s-layersbought','1');applyLayers();renderLayers()}else{const b=$('layBuy');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}};
+/* Layers panel: tap the heading to fold it away or open it again; the choice is remembered on this device */
+function setLay(c){const a=document.querySelector('aside.layers');if(!a)return;a.classList.toggle('layclosed',c);$('layToggle').setAttribute('aria-expanded',String(!c));try{localStorage.setItem('2s-layclosed',c?'1':'')}catch(e){}}
+{let c=false;try{c=localStorage.getItem('2s-layclosed')==='1'}catch(e){}setLay(c)}
+$('layToggle').onclick=()=>setLay(!document.querySelector('aside.layers').classList.contains('layclosed'));
 /* rename: a normal text box, so a desktop keyboard works (phones bring up their own keyboard) */
 $('vmsg').before($('flip'));$('flip').removeAttribute('role');
 $('flip').innerHTML='<div class="rnbox"><h3>Rename your spirit</h3><p class="rnpre"><span>_v20_</span><input id="rnIn" maxlength="14" autocomplete="off" spellcheck="false" placeholder="???"></p><p class="rnmsg" id="rnMsg"></p><div class="rnbtns"><button id="rnCancel" type="button">Cancel</button><button id="rnSave" type="button">Save name</button></div></div>';
