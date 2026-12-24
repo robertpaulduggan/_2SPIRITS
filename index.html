@@ -967,7 +967,8 @@ function render(c,W,ch,clear,rec){
   {const Hn=E===null&&/music note/.test(Hd.name||'')?null:get('horns');if(Hn&&!ch.nohead&&!ch.flat){L.push({k:'horns',name:'Horns',img:Hn.img});let w=hw*.6*j(.1),h=w*Hn.img.height/Hn.img.width;const room=hy+hh*.28-W*.04;if(h>room){w*=room/h;h=room}dp('horns',Hn.img,W/2,hy+hh*.28-h/2,w,0,false);   /* v14: rarely (about 1 in 20 horned spirits) a second, smaller pair of horns sits on top */
     if(ch.v>=14&&KIT.horns.length>1&&rng(ch.seed^0xd0b1e)()<.05){const n=KIT.horns.length,H2=KIT.horns[(ch.horns+1+(ch.seed>>>3)%(n-1))%n],w2=w*.8,h2=w2*H2.img.height/H2.img.width;L.push({k:'horns',name:'Double horns',img:H2.img});dp('horns',H2.img,W/2,hy+hh*.28-h/2-h2*.45,w2,0,false)}}}   /* horns sit on top of the head, their stalks tucked behind it */
   HB=ch.nohead?null:{cx:W/2,cy:hy+hh/2,rx:hw*.45,ry:hh*.45};
-  if(!ch.nohead){L.push({k:'heads',name:'Head',img:head});if(ch.stk&&ch.eyehead==null){const si=strokeImg(head,ch.stk);dp('heads',si,W/2,hy+hh/2,hw*si.width/head.width,0,false)}else dp('heads',head,W/2,hy+hh/2,hw,0,false)}
+  const SFLIP=ch.v>=17&&/^smile head/.test(Hd.name||'')&&rng(ch.seed^0x5f11b)()<.3;   /* v17: the smile heads are sometimes mirrored */
+  if(!ch.nohead){L.push({k:'heads',name:'Head',img:head});if(ch.stk&&ch.eyehead==null){const si=strokeImg(head,ch.stk);dp('heads',si,W/2,hy+hh/2,hw*si.width/head.width,0,false)}else dp('heads',head,W/2,hy+hh/2,hw,0,SFLIP)}
   /* some heads keep the face inside their shape: lower and smaller on triangles, inside the disc on suns, on the fat side of moons */
   const FX={eye:[0,.04,.6],triangle:[0,.16,.72],sun:[0,.02,.6],moon:[-.17,.06,.6],quarter:[-.02,.27,.6],eighth:[-.16,.27,.5],sixteenth:[-.16,.27,.5]}[(/(eye|triangle|sun|moon|quarter|eighth|sixteenth)( music note)? head/.exec(ch.nohead?'':Hd.name||'')||[])[1]];
   c.save();if(FX){const fx=W/2,fy=hy+hh/2;c.translate(fx+FX[0]*hw,fy+FX[1]*hh);c.scale(FX[2],FX[2]);c.translate(-fx,-fy)}
@@ -1047,7 +1048,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:16};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:17};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
