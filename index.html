@@ -394,6 +394,12 @@ html.arclock #arcBtn{cursor:default;opacity:.92}
 .btns button:active{transform:translateY(1px)}
 .btns .go{background:var(--acc);border-color:var(--acc);color:#fff;font-size:18px}
 @media(max-width:480px){.btns{flex-wrap:wrap}.btns .go{flex-basis:100%}.btns>*:not(.go){flex:1 1 40%!important}}
+.btns .favb{flex:0 0 56px!important;min-width:56px;background:#fff;border-color:#ff2d95;color:#ff2d95;padding:0}
+.btns .favb svg{width:26px;height:26px;overflow:visible}
+.btns .favb path{fill:none;stroke:#ff2d95;stroke-width:2.4;transition:fill .2s}
+.btns .favb[aria-pressed=true]{background:#ff2d95}
+.btns .favb[aria-pressed=true] path{fill:#fff;stroke:#fff}
+.btns .favb.pop svg{animation:hpop .45s cubic-bezier(.2,1.8,.4,1)}
 /* free play: no prices anywhere */
 html.free .price,html.free .gocost,html.free .swnote{display:none!important}
 /* Capture is switched off for now: the button stays in the page but is hidden. Delete the next line to bring it back */
@@ -763,7 +769,7 @@ html.idark:not(.fbp):not(.fbl):not(.fble):not(.fbpe) .purse .fmark{background:#f
     <button class="go" id="go">+ New spirit</button>
     <span class="bdw" id="bdw"><button id="hbd">Backdrop</button><button class="bdx" id="hbdx" aria-label="Remove backdrop" title="Remove backdrop">X</button></span>
     <button id="arcBtn" aria-disabled="true"><svg class="lk" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="lkga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f2c94c"/><stop offset=".6" stop-color="#b8860b"/><stop offset="1" stop-color="#f5d77a"/></linearGradient></defs><path class="shk" d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="url(#lkga)" stroke-width="3"/><rect x="3" y="12" width="18" height="14" rx="2" fill="url(#lkga)" stroke="#8a6206" stroke-width="1"/><rect x="11" y="17" width="2" height="5" rx="1" fill="#7a5406"/></svg><span class="arct">Archive</span></button>
-    <button id="save">Save PNG</button>
+    <button id="save">Save PNG</button><button id="favBtn" class="favb" aria-pressed="false" aria-label="Save to favorites" title="Favorite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.2 0 3.9 1.3 5.4 3.2 1.5-1.9 3.2-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
     <button id="cap" class="cap">Capture <span class="price capp"><i class="fmark cost"></i>50</span></button>
   </div>
   <button class="swarmb" id="swarmBtn" aria-disabled="true"><svg class="lk" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f2c94c"/><stop offset=".6" stop-color="#b8860b"/><stop offset="1" stop-color="#f5d77a"/></linearGradient></defs><path class="shk" d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="url(#lkg)" stroke-width="3"/><rect x="3" y="12" width="18" height="14" rx="2" fill="url(#lkg)" stroke="#8a6206" stroke-width="1"/><rect x="11" y="17" width="2" height="5" rx="1" fill="#7a5406"/></svg><span class="swt">Swarm</span><span class="price"><i class="fmark cost"></i>15</span></button>
@@ -1657,7 +1663,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const chData=ch=>{const o={};for(const k in ch)if(k[0]!=='_')o[k]=ch[k];return o};
 function favThumb(ch){const k=mkC(160,160);render(k.getContext('2d'),160,Object.assign({},ch,{_bd:null}),true);return k.toDataURL('image/png')}
 function saveFavs(){ls.set('2s-favs',JSON.stringify(favs.map(f=>chData(f.ch))))}
-function syncHeart(){const on=!!cur&&favs.some(f=>f.ch===cur||f.ch.seed===cur.seed);$('favh').setAttribute('aria-pressed',on);$('favh').setAttribute('aria-label',on?'Remove from favorites':'Save to favorites')}
+function syncHeart(){const on=!!cur&&favs.some(f=>f.ch===cur||f.ch.seed===cur.seed);$('favh').setAttribute('aria-pressed',on);$('favh').setAttribute('aria-label',on?'Remove from favorites':'Save to favorites');const fb=$('favBtn');fb.setAttribute('aria-pressed',on);fb.setAttribute('aria-label',on?'Remove from favorites':'Save to favorites');fb.title=on?'Remove from favorites':'Favorite'}
 function drawShelf(){const r=$('shelfRow');r.textContent='';favs.slice().reverse().forEach(f=>{const b=document.createElement('button');b.setAttribute('aria-label',nameOf(f.ch.seed));const im=document.createElement('img');im.src=f.run;im.alt='';b.append(im);b.onclick=()=>{show(f.ch,true);setTimeout(syncHeart,200)};r.append(b)});$('shint').hidden=!(favOn&&!favs.length);$('favOpen').hidden=!(favOn&&favs.length>=3);$('shelf').classList.toggle('open',favOn)}
 function addFav(ch){if(!ch||favs.some(f=>f.ch.seed===ch.seed))return;favs.push({ch,run:favThumb(ch)});if(favs.length>40)favs.shift();saveFavs()}
 function savedPng(ch){if(!ch)return;if(!favOn){favUnlock(true,ch);return}addFav(ch);syncHeart();drawShelf()}   /* every saved PNG goes into favorites */
@@ -1669,6 +1675,9 @@ $('favh').addEventListener('click',e=>{e.stopPropagation();if(!cur||!favOn)retur
   if(i>=0)favs.splice(i,1);else favs.push({ch:cur,run:favThumb(cur)});if(favs.length>40)favs.shift();
   const b=$('favh');b.classList.remove('pop','unlock');void b.offsetWidth;b.classList.add('pop');saveFavs();syncHeart();drawShelf()});
 ['pointerdown','pointerup'].forEach(ev=>$('favh').addEventListener(ev,e=>e.stopPropagation()));
+$('favBtn').addEventListener('click',()=>{if(!cur)return;if(!favOn)favUnlock(false);
+  const i=favs.findIndex(f=>f.ch===cur||f.ch.seed===cur.seed);if(i>=0){favs.splice(i,1);saveFavs()}else addFav(cur);
+  const b=$('favBtn');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');syncHeart();drawShelf()});
 $('save').addEventListener('click',()=>{const c=cur;if(c)setTimeout(()=>savedPng(c),400)});
 ['vSaveAll'].forEach(id=>$(id).addEventListener('click',()=>{const c=vch;if(c)setTimeout(()=>{savedPng(c);syncVFav()},400)}));
 $('favOpen').onclick=()=>{setFavMode(true);openArc()};
