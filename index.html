@@ -714,6 +714,7 @@ html.swlock .arch.fav .bar #favSwarm{background:#fff;color:#ff2d95;cursor:defaul
 .swv.fav #swClose,.swv.fav .swfmt button[aria-pressed=true]{background:#ff2d95;color:#fff}
 .swv.fav .swfmt button[aria-pressed=false]{color:#ff2d95}
 .swv.fav #swRe{background:#fff;color:#ff2d95;border:3px solid #ff2d95}
+.swv.fav #swGo .gocost{display:none}
 .swv.fav .swmode button[aria-pressed=false]{background:#fff repeating-conic-gradient(#ffc2e0 0 25%,#fff 0 50%) 0 0/16px 16px!important}
 /* fairy boy section of the logo room */
 .lroom .fbh{max-width:760px;margin:30px auto 10px}
@@ -1650,7 +1651,7 @@ const fresh=()=>{layoutSeed=Math.floor(Math.random()*2**31);mixSeed=Math.floor(M
 window.swarmOpen=fav=>{const sw=favSw!==!!fav;favSw=!!fav;S('swarmV').classList.toggle('fav',favSw);S('swTitle').textContent=favSw?'♡ Swarm favorites':'Swarm';S('swClose').textContent=favSw?'Back to favorites':'Back to spirits';S('swMsg').textContent='';S('swarmV').scrollTop=0;
   renderShow();syncOpts();if(!layoutSeed||sw)fresh();else draw()};
 /* each new swarm costs 1 spirit (opening Swarm still shows one for free) */
-const paidFresh=()=>{if(window.spendSpirits(1)){fresh();return}const b=S('swGo');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('A new swarm costs 1 spirit. Make more spirits to fill up.')};
+const paidFresh=()=>{if(favSw||window.spendSpirits(1)){fresh();return}   /* the favorites swarm is free: it only reshuffles spirits you already picked */const b=S('swGo');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('A new swarm costs 1 spirit. Make more spirits to fill up.')};
 S('swGo').onclick=paidFresh;S('swStage').onclick=paidFresh;
 const say=t=>{S('swMsg').textContent=t};
 S('swSave').onclick=async()=>{if(!KIT.heads.length)return;say('Making a big copy…');await new Promise(r=>setTimeout(r,30));
