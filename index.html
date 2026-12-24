@@ -1413,7 +1413,7 @@ const closeView=()=>{$('view').hidden=true};
 $('vArc').onclick=()=>{closeView();openArc()};
 $('vHome').onclick=()=>{closeView();$('arcBtn').focus()};
 async function vSave(full){if(!vch)return;const k=mkC(2000,2000);const set=full?new Set(['bg','backdrop'].filter(x=>VHID.has(x))):VHID;
-  const old=HID,ob=BD;HID=set;BD=vBD;try{render(k.getContext('2d'),2000,vch)}finally{HID=old;BD=ob}if(vBD&&!set.has('backdrop'))wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
+  const old=HID,ob=BD;HID=set;BD=vBD;try{render(k.getContext('2d'),2000,vch)}finally{HID=old;BD=ob}if(vBD&&!set.has('backdrop')&&!ownerPlay())wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
   const n=nameOf(vch.seed).replace(/^_v20_/,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+(full?'':'-edit');
   await saveOut(blob,`_v20-${n}.png`,vmsg)}
 $('vSaveAll').onclick=()=>vSave(true);
@@ -1489,11 +1489,13 @@ $('sheetClose').onclick=()=>{$('sheet').hidden=true};
 let dl=null;
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){}})();
 /* saved PNGs with a backdrop get a small "2spirits by virus2020" on a random corner */
+/* @virus2020 playing while signed in: no watermark on their saves */
+function ownerPlay(){return !!(window.__wall&&window.__wall.signed())&&window.__myName==='virus2020'}
 function wmark(k){const x=k.getContext('2d'),W=k.width,H=k.height,txt='2spirits by virus2020',fs=Math.round(W*.03),pad=Math.round(W*.035),c=Math.floor(Math.random()*4);
   x.save();x.font=`800 ${fs}px Arial,Helvetica,sans-serif`;const tw=x.measureText(txt).width,left=c%2===0,top=c<2;
   x.globalAlpha=.9;x.shadowColor='rgba(40,12,4,.65)';x.shadowBlur=fs*.25;x.shadowOffsetY=2;x.fillStyle='#fff';x.textBaseline='alphabetic';
   x.fillText(txt,left?pad:W-pad-tw,top?pad+fs:H-pad);x.restore()}
-$('save').onclick=async()=>{if(!cur)return;const k=mkC(2000,2000);{const ob=BD;BD=hBD;try{render(k.getContext('2d'),2000,cur)}finally{BD=ob}}if(hBD)wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
+$('save').onclick=async()=>{if(!cur)return;const k=mkC(2000,2000);{const ob=BD;BD=hBD;try{render(k.getContext('2d'),2000,cur)}finally{BD=ob}}if(hBD&&!ownerPlay())wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
   const n=nameOf(cur.seed).replace(/^_v20_/,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
   await saveOut(blob,`_v20-${n}.png`,msg)};
 
@@ -2077,12 +2079,12 @@ window.__uname={
  async set(name){const t=await token();if(!t||!ses)throw new Error('Sign in first');const r=await fetch(SB+'/rest/v1/profiles',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,username:name})});if(r.status===409)throw new Error('That username is taken, try another');if(!r.ok)throw new Error('Could not save ('+r.status+')')}
 };
 function openUname(){$a('unV').hidden=false;$a('unMsg').textContent='';setTimeout(()=>$a('unIn').focus(),50)}
-async function checkUname(){if(window.__syncWall)window.__syncWall();if(!ses)return;let u;try{u=await window.__uname.mine()}catch(e){return}if(!u)openUname()}
+async function checkUname(){if(window.__syncWall)window.__syncWall();if(!ses)return;let u;try{u=await window.__uname.mine()}catch(e){return}window.__myName=u||null;if(!u)openUname()}
 async function saveUname(){const v=$a('unIn').value.trim().toLowerCase(),m=$a('unMsg');
   if(!/^[a-z0-9](?:[a-z0-9_]{1,14}[a-z0-9])?$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores. No underscore at the start or end.';return}
   const core=v.replace(/_/g,'');
   if(core==='2spirits'||(core==='virus2020'&&v!=='virus2020')||(window.__badName&&window.__badName(v))){m.textContent="That username isn't allowed.";return}
-  m.textContent='Saving…';try{await window.__uname.set(v);$a('unV').hidden=true}catch(e){m.textContent=e.message}}
+  m.textContent='Saving…';try{await window.__uname.set(v);window.__myName=v;$a('unV').hidden=true}catch(e){m.textContent=e.message}}
 $a('unSave').onclick=saveUname;$a('unIn').addEventListener('keydown',e=>{if(e.key==='Enter')saveUname()});
 window.__openAcct=openSheet;$a('acctBtn').onclick=openSheet;$a('acClose').onclick=closeSheet;$a('acSignIn').onclick=()=>doAuth(false);$a('acMake').onclick=()=>doAuth(true);$a('acSignOut').onclick=signOut;
 $a('acPw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth(false)});
