@@ -523,6 +523,11 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .wallcard{background:#fff;border:3px solid #ff2d95;padding:8px;text-align:center}
 .wallcard img{width:100%;height:auto;display:block;cursor:pointer}
 .view.nolayers .layers{display:none}
+/* layers: a one time 75 spirit unlock */
+html:not(.layown) .view .layers .lh,html:not(.layown) .view #vlayers{display:none}
+.laybuy{display:none;width:100%;margin:6px 0;padding:10px;font:800 14px Arial,Helvetica,sans-serif;background:#fff;color:#ff2d95;border:3px solid #ff2d95;cursor:pointer}
+html:not(.layown) .laybuy{display:block}
+.laybuy.shake{animation:gshake .5s ease}
 .cmtTog{margin-top:6px;width:100%;padding:6px;background:#fff;color:#ff2d95;border:2px solid #ff2d95;font:800 13px Arial,Helvetica,sans-serif;cursor:pointer}
 .cmts{text-align:left;margin-top:6px}
 .cmts[hidden]{display:none}
@@ -932,6 +937,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
     </div></div>
     <aside class="layers" aria-label="Layers">
       <div class="lh"><span>Layers</span><span class="mut">Normal · 100%</span></div>
+      <button id="layBuy" class="laybuy" type="button">Unlock layers · 75 spirits, one time</button>
       <div id="vlayers"></div>
     </aside>
   </div>
@@ -1977,6 +1983,11 @@ $('cap').onclick=()=>{if(capOwned()){capture();return}
 /* no curse words or obvious bad words in spirit names: checks the name with common spelling tricks (a5, $ for s, 0 for o and so on) and spaces or symbols removed */
 const BADWORDS=['fuck','shit','bitch','cunt','dick','pussy','cock','asshole','bastard','whore','slut','fag','nigg','retard','porn','penis','vagina','nazi','kike','chink','spic','wank','twat','bollock','dildo','boob','tits','shitty','motherf'];
 function badName(v){const t=String(v||'').toLowerCase().replace(/@/g,'a').replace(/\$/g,'s').replace(/[0-9]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b'})[c]||c).replace(/[^a-z]/g,'');return BADWORDS.some(w=>t.includes(w))}
+/* layers: unlocked once for 75 spirits */
+const layOwned=()=>!!ls.get('2s-layersbought');
+function applyLayers(){document.documentElement.classList.toggle('layown',layOwned())}
+applyLayers();
+$('layBuy').onclick=()=>{if(layOwned())return;if(spendSpirits(75)){ls.set('2s-layersbought','1');applyLayers();renderLayers()}else{const b=$('layBuy');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}};
 /* rename: a normal text box, so a desktop keyboard works (phones bring up their own keyboard) */
 $('vmsg').before($('flip'));$('flip').removeAttribute('role');
 $('flip').innerHTML='<div class="rnbox"><h3>Rename your spirit</h3><p class="rnpre"><span>_v20_</span><input id="rnIn" maxlength="14" autocomplete="off" spellcheck="false" placeholder="a name"></p><p class="rnmsg" id="rnMsg"></p><div class="rnbtns"><button id="rnCancel" type="button">Cancel</button><button id="rnSave" type="button">Save name</button></div></div>';
