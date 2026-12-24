@@ -671,7 +671,9 @@ html.tbm .arch h2.ah .lmb{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(0,0,0,.3
 header.top{position:relative}
 .purse{position:absolute;right:0;bottom:-22px;height:38px;display:flex;align-items:flex-end;gap:4px;font:700 18px/22px Arial,Helvetica,sans-serif;color:#000;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
 .fmark{display:block;background:#000;-webkit-mask:url(currency.png) center/contain no-repeat;mask:url(currency.png) center/contain no-repeat}
-html.tbf .purse,html.tbm .purse,html.tpf .purse,html.tpm .purse{right:auto;left:0}   /* flipped logos: their underscore sits on the right, so the counter moves left */
+html.tbf .purse,html.tbm .purse,html.tpf .purse,html.tpm .purse{right:auto;left:0}
+/* flipped logos sit a little higher, so the fairy boy has room under the logo's left side */
+html.tbf .top h1,html.tbm .top h1,html.tpf .top h1,html.tpm .top h1{position:relative;top:-10px}   /* flipped logos: their underscore sits on the right, so the counter moves left */
 .purse .fmark{width:28.9px;height:38px}
 html.fbp .purse .fmark{background:#ff2d95} html.fbl .purse .fmark{background:#7ce300}
 /* lime embossed: shiny lime gradient + the logo bevel, on a wrapper so the number stays flat */
