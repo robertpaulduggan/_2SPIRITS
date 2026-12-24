@@ -895,14 +895,16 @@ const O={headSize:.83,eyeY:.47,eyeGap:.19,eyeSize:.24,browY:.17,browSize:1.05,no
 /* lime embossed fairy boy: spirits made while it is picked get a lime glow behind each part (v10) */
 let LIME=false;const limeCache=new WeakMap();
 function limeHalo(img){if(limeCache.has(img))return limeCache.get(img);
-  const pad=Math.round(Math.max(img.width,img.height)*.1),t=mkC(img.width,img.height),tx=t.getContext('2d');
+  const pad=Math.round(Math.max(img.width,img.height)*.05),t=mkC(img.width,img.height),tx=t.getContext('2d');
   tx.drawImage(img,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle='#b8ff3a';tx.fillRect(0,0,t.width,t.height);
-  const k=mkC(img.width+2*pad,img.height+2*pad),g=k.getContext('2d');g.globalAlpha=.3;
+  const k=mkC(img.width+2*pad,img.height+2*pad),g=k.getContext('2d');g.globalAlpha=.14;
   for(let a=0;a<16;a++){const th=a/16*Math.PI*2;g.drawImage(t,pad+Math.cos(th)*pad,pad+Math.sin(th)*pad)}
   const H={c:k,pad};limeCache.set(img,H);return H}
 function drawPart(c,img,cx,cy,s,rot,flip,fitMax){const k=fitMax?s/Math.max(img.width,img.height):s/img.width,w=img.width*k,h=img.height*k;
   c.save();c.translate(cx,cy);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);
-  if(LIME){const H=limeHalo(img),q=w/img.width;c.drawImage(H.c,-w/2-H.pad*q,-h/2-H.pad*q,H.c.width*q,H.c.height*q)}
+  if(LIME){const H=limeHalo(img),q=w/img.width,hw=H.c.width*q,hh=H.c.height*q,x0=-w/2-H.pad*q,y0=-h/2-H.pad*q,m=c.getTransform(),W=c.canvas.width;
+    /* the glow is drawn only if it stays inside the square, so saved PNGs never get a cut-off glow edge */
+    if([[x0,y0],[x0+hw,y0],[x0,y0+hh],[x0+hw,y0+hh]].every(([x,y])=>{const X=m.a*x+m.c*y+m.e,Y=m.b*x+m.d*y+m.f;return X>=0&&Y>=0&&X<=W&&Y<=W}))c.drawImage(H.c,x0,y0,hw,hh)}
   c.drawImage(img,-w/2,-h/2,w,h);c.restore()}
 let BD=null;let HID=new Set(['bg']);const VHID=new Set(['bg']);let LAYERS=[];
 /* which parts a sprite gets: always a head, and at least four parts in all */
