@@ -317,6 +317,21 @@ html.arclock #arcBtn{cursor:default;opacity:.92}
 #arcBtn.shake .lk{animation:lkshake .55s ease}
 #arcBtn.open .shk{transform:translate(0,-3px) rotate(28deg)}
 #arcBtn.open .lk{animation:lkgone .5s ease 1.1s forwards}
+/* account: a plain link under the page and a small sign-in sheet, all in Helvetica */
+.acct{text-align:center;margin:18px 0 4px}
+.acct button{background:none;border:0;padding:6px;font:700 15px/1.2 Helvetica,Arial,sans-serif;color:#000;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acsheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+.acsheet[hidden]{display:none}
+.acbox{position:relative;background:#fff;border:3px solid #000;width:min(360px,100%);padding:22px 20px 18px;font-family:Helvetica,Arial,sans-serif;color:#000}
+.acbox h3{margin:0 0 6px;font:700 22px/1.1 Helvetica,Arial,sans-serif}
+.acsub{margin:0 0 14px;font-size:14px;line-height:1.35}
+.acbox label{display:block;font:700 13px Helvetica,Arial,sans-serif;margin:0 0 10px}
+.acbox input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 10px;border:2px solid #000;border-radius:0;font:16px Helvetica,Arial,sans-serif}
+.acp,.acs{display:block;width:100%;margin-top:10px;padding:13px;font:700 17px Helvetica,Arial,sans-serif;border:3px solid #ff2d95;cursor:pointer}
+.acp{background:#ff2d95;color:#fff;box-shadow:inset 0 0 0 3px #fff}.acs{background:#fff;color:#ff2d95}
+.acp:disabled,.acs:disabled{opacity:.5}
+.acmsg{margin:10px 0 0;font-size:14px;min-height:1em}.acmsg:empty{display:none}
+.acx{position:absolute;top:6px;right:8px;background:none;border:0;font:700 20px Helvetica,Arial,sans-serif;padding:6px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -744,9 +759,17 @@ html.idark:not(.fbp):not(.fbl):not(.fble) .purse .fmark{background:#fff} .fbc.fb
   <button class="swarmb" id="swarmBtn" aria-disabled="true"><svg class="lk" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f2c94c"/><stop offset=".6" stop-color="#b8860b"/><stop offset="1" stop-color="#f5d77a"/></linearGradient></defs><path class="shk" d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="url(#lkg)" stroke-width="3"/><rect x="3" y="12" width="18" height="14" rx="2" fill="url(#lkg)" stroke="#8a6206" stroke-width="1"/><rect x="11" y="17" width="2" height="5" rx="1" fill="#7a5406"/></svg><span class="swt">Swarm</span><span class="price"><i class="fmark cost"></i>15</span></button>
   <p class="swnote" id="swNote" role="status" hidden></p>
   <section class="shelf" id="shelf" aria-label="Favorite spirits"><h3>♡ Favorite spirits<button class="favopen" id="favOpen" hidden>Open favorites →</button></h3><div class="row" id="shelfRow"></div><p class="shint" id="shint">Tap the ♡ on a spirit to keep it here.</p><div class="curtain" id="curtain" aria-label="Locked. Save a PNG to open your favorites"><div class="cv"></div><div class="cl"></div><div class="cr"></div><span class="clab">♡ Save a PNG to open</span></div></section>
+  <p class="acct"><button id="acctBtn">Sign in to save your spirits</button></p>
   <footer class="by"><img src="byline.png" alt="by @_RVISU0202"></footer>
   <p class="msg" id="msg"></p>
 </main>
+<div class="acsheet" id="acSheet" hidden role="dialog" aria-label="Account"><div class="acbox">
+  <div id="acIn"><h3>Save your spirits</h3><p class="acsub">Make an account to keep your favorites, Archive and spirit count on any phone.</p>
+  <label>Email<input id="acEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></label>
+  <label>Password<input id="acPw" type="password" autocomplete="current-password"></label>
+  <button id="acSignIn" class="acp">Sign in</button><button id="acMake" class="acs">Make account</button></div>
+  <div id="acOut" hidden><h3>Your account</h3><p class="acsub">Your spirits are saved to <b id="acWho"></b>.</p><button id="acSignOut" class="acs">Sign out</button></div>
+  <p class="acmsg" id="acMsg" role="status"></p><button id="acClose" class="acx" aria-label="Close">X</button></div></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-label="Save image">
   <p class="sh">Press and hold the image, then choose <svg class="shic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5H5.5A1.5 1.5 0 0 0 4 6v13a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V6a1.5 1.5 0 0 0-1.5-1.5H17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 2.5v11.5M8 10.3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> Save to Photos or Save Image.</p>
   <span class="shw"><img id="sheetImg" alt="Spirit to save"><i id="shLow" aria-hidden="true"></i></span>
@@ -1112,6 +1135,7 @@ function renderHist(){const box=$('hist');box.textContent='';arcGate();try{const
     b.onclick=()=>openView(h.ch,arcBdOn);box.append(b)})}
 /* once, somewhere between the 20th and 40th spirit: a fun fact about the names */
 let favMode=false;const HIST=hist,POS=()=>pos;
+window.S2={HIST,KIT,thumbsOf:c=>thumbsOf(c),renderHist:()=>renderHist(),arcGate:()=>arcGate(),setPos:v=>{pos=v}};   /* lets the account script put saved spirits back in the Archive */
 /* favorites page entries, newest first like the Archive; thumbnails made once and kept */
 const favThumbCache=new Map();function favList(){return favs.map(f=>{let e=favThumbCache.get(f.ch.seed);if(!e){e=Object.assign({ch:f.ch},thumbsOf(f.ch));favThumbCache.set(f.ch.seed,e)}return e})}
 const DYK_ON=true;   /* the Did you know memo: once, at the 20th spirit */
@@ -1740,6 +1764,72 @@ $('vRen').onclick=()=>{if(!vch)return;fBuf=CNAMES[vch.seed]||'';fLast=null;fUp=t
 {const _sv=syncVFav;syncVFav=function(){_sv.apply(this,arguments);$('vRen').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed))}}
 }
 
+</script>
+<script>
+/* accounts: sign in with email and password; favorites, progress and the Archive are kept with the account so they come back on any phone.
+   Only spirit recipes and settings are stored, never the art files. */
+(function(){
+const SB='https://vgtfhlqssxdkukijwlll.supabase.co',KEY='sb_publishable_RfE70QjJZrQPd4ZZ6xDStA_5X0Ev-Bq',SK='sb2s-session';
+const $a=id=>document.getElementById(id);
+let ses=null;try{ses=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+const keep=s=>{ses=s;try{s?localStorage.setItem(SK,JSON.stringify(s)):localStorage.removeItem(SK)}catch(e){}paintBtn()};
+const H=(tok)=>({'apikey':KEY,'Content-Type':'application/json',...(tok?{'Authorization':'Bearer '+tok}:{})});
+function toSes(j){return j&&j.access_token?{at:j.access_token,rt:j.refresh_token,exp:Date.now()/1000+(j.expires_in||3600),email:(j.user&&j.user.email)||'',id:j.user&&j.user.id}:null}
+async function auth(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:H(),body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('Error '+r.status));return j}
+async function token(){if(!ses)return null;if(ses.exp-Date.now()/1000>60)return ses.at;
+  try{const j=await auth('token?grant_type=refresh_token',{refresh_token:ses.rt});const s=toSes(j);if(s){s.email=s.email||ses.email;keep(s);return s.at}}catch(e){if(/invalid|not found|revoked/i.test(e.message))keep(null)}return null}
+/* what gets saved: every 2s- setting in this browser, plus the Archive */
+const LOCALONLY=/^2s-(arcopen|dyk2)$/;
+function snapLS(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('2s-')&&!LOCALONLY.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+const recipe=ch=>{const o={};for(const k in ch)if(k[0]!=='_')o[k]=ch[k];return o};
+function snapHist(){try{return(window.S2?S2.HIST:[]).map(h=>recipe(h.ch))}catch(e){return[]}}
+function blob(){return{ls:snapLS(),hist:snapHist()}}
+/* join what's in the cloud with what's on this phone, so nothing is lost on either side */
+function mergeVal(a,b){if(a==null)return b;if(b==null)return a;if(a===b)return a;
+  const na=Number(a),nb=Number(b);if(a!==''&&b!==''&&!isNaN(na)&&!isNaN(nb))return String(Math.max(na,nb));
+  let ja,jb;try{ja=JSON.parse(a);jb=JSON.parse(b)}catch(e){return a}
+  if(Array.isArray(ja)&&Array.isArray(jb)){const seen=new Set(),out=[];for(const x of[...jb,...ja]){const id=x&&typeof x==='object'&&'seed' in x?'s'+x.seed:JSON.stringify(x);if(!seen.has(id)){seen.add(id);out.push(x)}}return JSON.stringify(out)}
+  if(ja&&jb&&typeof ja==='object'&&typeof jb==='object')return JSON.stringify(Object.assign({},jb,ja));return a}
+async function pull(){const t=await token();if(!t)return null;const r=await fetch(SB+'/rest/v1/progress?select=data&user_id=eq.'+encodeURIComponent(ses.id),{headers:H(t)});if(!r.ok)throw new Error('load '+r.status);const a=await r.json();return a[0]?a[0].data:null}
+let lastPush='';
+async function push(force){if(!ses||!cloudReady)return;const b=blob(),s=JSON.stringify(b);if(!force&&s===lastPush)return;const t=await token();if(!t)return;
+  const r=await fetch(SB+'/rest/v1/progress?on_conflict=user_id',{method:'POST',keepalive:s.length<60000,headers:{...H(t),'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ses.id,data:b,updated_at:new Date().toISOString()})});
+  if(r.ok)lastPush=s}
+let cloudReady=false,cloudHist=null;
+/* bring the account's spirits onto this phone; reload once if anything new came in so every part of the page picks it up */
+async function syncIn(){let d=null;try{d=await pull()}catch(e){console.warn(e);return false}
+  cloudReady=true;if(!d){await push(true);return false}
+  const loc=snapLS(),cl=d.ls||{};let changed=false;
+  for(const k of new Set([...Object.keys(loc),...Object.keys(cl)])){if(LOCALONLY.test(k))continue;const v=mergeVal(loc[k],cl[k]);if(v!=null&&v!==loc[k]){try{localStorage.setItem(k,v);changed=true}catch(e){}}}
+  if(Array.isArray(d.hist))cloudHist=d.hist;
+  if(changed){try{if(!sessionStorage.getItem('2s-synced')){sessionStorage.setItem('2s-synced','1');location.reload();return true}}catch(e){}}
+  restoreHist();await push();return false}
+/* the Archive: put the account's last spirits back in, oldest first, without doubling any */
+function restoreHist(){if(!cloudHist)return;const S=window.S2;if(!S||!S.KIT.heads.length){setTimeout(restoreHist,300);return}
+  try{const H2=S.HIST,have=new Set(H2.map(h=>h.ch.seed)),add=cloudHist.filter(ch=>ch&&typeof ch.seed==='number'&&!have.has(ch.seed));cloudHist=null;if(!add.length)return;
+    H2.unshift(...add.map(ch=>({ch,...S.thumbsOf(ch)})));while(H2.length>49)H2.shift();S.setPos(H2.length-1);S.renderHist();S.arcGate()}catch(e){console.warn(e)}}
+/* the button under the page and the sign-in sheet */
+function paintBtn(){const b=$a('acctBtn');if(b)b.textContent=ses?'Signed in as '+(ses.email||'you'):'Sign in to save your spirits'}
+function openSheet(){const s=$a('acSheet');s.hidden=false;$a('acMsg').textContent='';$a('acIn').hidden=!!ses;$a('acOut').hidden=!ses;if(ses)$a('acWho').textContent=ses.email||'';else setTimeout(()=>$a('acEmail').focus(),50)}
+function closeSheet(){$a('acSheet').hidden=true;$a('acctBtn').focus()}
+async function doAuth(make){const em=$a('acEmail').value.trim(),pw=$a('acPw').value,m=$a('acMsg');
+  if(!/^\S+@\S+\.\S+$/.test(em)){m.textContent='Type your email.';return}if(pw.length<6){m.textContent='Password needs at least 6 characters.';return}
+  m.textContent=make?'Making your account…':'Signing in…';$a('acSignIn').disabled=$a('acMake').disabled=true;
+  try{const j=make?await auth('signup',{email:em,password:pw}):await auth('token?grant_type=password',{email:em,password:pw});const s=toSes(j);
+    if(!s){m.textContent='Check your email to confirm your account, then sign in here.';return}
+    s.email=s.email||em;keep(s);$a('acPw').value='';m.textContent='';closeSheet();try{sessionStorage.removeItem('2s-synced')}catch(e){}await syncIn()}
+  catch(e){m.textContent=/invalid login/i.test(e.message)?'Wrong email or password.':/already registered|already exists/i.test(e.message)?'That email already has an account. Tap Sign in.':e.message}
+  finally{$a('acSignIn').disabled=$a('acMake').disabled=false}}
+async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep(null);cloudReady=false;lastPush='';if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:H(t)}).catch(()=>{});closeSheet()}
+$a('acctBtn').onclick=openSheet;$a('acClose').onclick=closeSheet;$a('acSignIn').onclick=()=>doAuth(false);$a('acMake').onclick=()=>doAuth(true);$a('acSignOut').onclick=signOut;
+$a('acPw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth(false)});
+$a('acSheet').addEventListener('click',e=>{if(e.target.id==='acSheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$a('acSheet').hidden)closeSheet()});
+paintBtn();
+setInterval(()=>{push().catch(()=>{})},5000);
+addEventListener('pagehide',()=>{push().catch(()=>{})});document.addEventListener('visibilitychange',()=>{if(document.hidden)push().catch(()=>{})});
+if(ses)syncIn();
+})();
 </script>
 <!-- visit counter (GoatCounter, no personal data): stats at https://2spirits.goatcounter.com -->
 <script data-goatcounter="https://2spirits.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
