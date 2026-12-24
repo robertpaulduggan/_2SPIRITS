@@ -16,7 +16,7 @@ try{if(localStorage.getItem('2s-free')||/^#(sansangear|unlimited)$/.test(locatio
 <title>_2SPIRITS</title>
 <meta name="claude:search" content="_2SPIRITS, a click-to-generate creature lab built from an illustrator's own collage parts: every click assembles a new character from a head, eyes, eyebrows and a mouth, gives it a name, and adds it to a strip of recent creatures you can tap to bring back. Save any creature as a PNG. Like a gacha or character randomizer for maximalist collage sprites.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bungee+Outline&family=DM+Serif+Display:ital@1&family=Fraunces:ital,opsz,wght@1,9..144,900&family=Poiret+One&family=Syne:wght@800&family=Unbounded:wght@800&family=Bebas+Neue&family=Monoton&family=Pacifico&family=Righteous&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bungee+Outline&family=DM+Serif+Display:ital@1&family=Fraunces:ital,opsz,wght@1,9..144,900&family=Poiret+One&family=Syne:wght@800&family=Unbounded:wght@800&family=Bebas+Neue&family=Monoton&family=Pacifico&family=Righteous&family=Great+Vibes&family=Dancing+Script:wght@700&family=Sacramento&family=Allura&display=swap">
 <style>
 /* VOICE: plain white gallery wall; the creatures do all the talking
    IDEA: a specimen lab: each click births a new creature onto the white examination board
@@ -1193,6 +1193,7 @@ const FACES=['"Unbounded",sans-serif;font-weight:800','"Poiret One",sans-serif;f
 /* semi-rare: about 1 number in 22, so roughly 1 spirit in 4 gets one. It takes a sliver off every font, so names already out there barely change */
 const RARE_FACE='"Times New Roman",Times,serif;font-weight:400';
 /* v18: four more name fonts, used on about 1 digit in 8 with their own random draw, so the other digits keep their fonts */
+const CURSIVE_F=['"Great Vibes",cursive;font-weight:400','"Dancing Script",cursive;font-weight:700','"Sacramento",cursive;font-weight:400','"Allura",cursive;font-weight:400'];
 const NEWF=['"Bebas Neue",sans-serif;font-weight:400','"Righteous",sans-serif;font-weight:400','"Pacifico",cursive;font-weight:400','"Monoton",sans-serif;font-weight:400'];
 function setName(seed,el=$('name')){if(CNAMES[seed]){setCustomName(seed,el);return}setName0(seed,el)}
 /* a renamed spirit: _v20_ stays, the rest is their name, each letter in a different font like the numbers */
@@ -1201,7 +1202,8 @@ function setCustomName(seed,el){const r=rng(seed^0x7f4a7c15);el.textContent='';c
   el.setAttribute('aria-label',nameOf(seed));if(el.classList.contains('name'))fitName(el);if(el.id==='name')flashRare(seed,el)}
 function setName0(seed,el=$('name')){const r=rng(seed^0x7f4a7c15);el.textContent='';const pre=document.createElement('span');pre.textContent='_v20_';el.append(pre);let last=-1;
   const q=rng(seed^0x77d1);
-  for(const n of nums(seed)){const u=r()*FACES.length;let f=Math.floor(u);const rare=u-f>.955;if(f===last)f=(f+1)%FACES.length;last=f;const nf=q()<.125?NEWF[Math.floor(q()*NEWF.length)]:(rare?RARE_FACE:FACES[f]);const s=document.createElement('span');s.className='nf';s.style.cssText='font-family:'+nf;s.textContent=n;el.append(s)}
+  const cz=rng(seed^0x3c71),cIdx=cz()<.2?Math.floor(cz()*8):-1,ns=[...nums(seed)];   /* about 1 spirit in 5 gets one cursive digit */
+  for(const[ii,n]of ns.entries()){const u=r()*FACES.length;let f=Math.floor(u);const rare=u-f>.955;if(f===last)f=(f+1)%FACES.length;last=f;let nf=q()<.125?NEWF[Math.floor(q()*NEWF.length)]:(rare?RARE_FACE:FACES[f]);if(ii===cIdx)nf=CURSIVE_F[Math.floor(cz()*CURSIVE_F.length)];const s=document.createElement('span');s.className='nf';s.style.cssText='font-family:'+nf;s.textContent=n;el.append(s)}
   el.setAttribute('aria-label',nameOf(seed));if(el.classList.contains('name'))fitName(el);if(el.id==='name')flashRare(seed,el)}
 /* the name is stretched to fill its whole box, wide and tall, superflat style */
 function fitName(el){let f=el.querySelector(':scope>.fit');if(!f){f=document.createElement('span');f.className='fit';f.append(...el.childNodes);el.append(f)}
