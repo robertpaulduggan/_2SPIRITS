@@ -1694,7 +1694,8 @@ const plan=(W,H)=>{const r=rng(layoutSeed),dens=S('swDe').value/100,spread=(S('s
 /* EDGE TO EDGE: one big layout from edge to edge. No row is copied, so no band ever shows up twice. Nothing is cut off and nothing overlaps.
    Every spirit appears big at most once, and copies of the same spirit are kept far apart */
 let swBgC='#ffffff',swBgC2='#ff2d95',swGrad=false,swStop=0,swBdImg=null,swBdI=null;
-const bgFill=(c,W,H)=>{if(swBdImg){const im=swBdImg,k=Math.max(W/im.width,H/im.height);c.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);return}if(swGrad){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,swBgC);g.addColorStop(1,swBgC2);c.fillStyle=g}else c.fillStyle=swBgC;c.fillRect(0,0,W,H)};
+const bgFill=(c,W,H)=>{if(swBdImg){const im=swBdImg,tw=W/2,th=tw*im.height/im.width;   /* the backdrop repeats across the whole sheet, so a long sheet shows the same design again and again */
+  for(let y=0;y<H+th;y+=th)for(let x=0;x<W+tw;x+=tw)c.drawImage(im,x,y,tw,th);return}if(swGrad){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,swBgC);g.addColorStop(1,swBgC2);c.fillStyle=g}else c.fillStyle=swBgC;c.fillRect(0,0,W,H)};
 let mode='edge',sheetCount=0,sheetKey='',sheetPlan=null;
 const planAll=()=>{const pool=likeSet(),want=+S('swN').value,h=dims(1000)[1]/1000,key=[fmt,layoutSeed,mixSeed,want,S('swSp').value,S('swLk').value,S('swEy').checked,pool.map(c=>c.seed+'.'+(c.pv||0)).join()].join('|');
   if(key===sheetKey)return sheetPlan;
