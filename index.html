@@ -463,6 +463,9 @@ html.idark .socfairy{background:#fff}
 html.idark .socig{color:#fff}
 .by img{display:block;width:100%;height:auto}
 .lm.flick,.name.flick{animation:flick .65s steps(1,end)}
+.name{position:relative}
+.name.sheen::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.7) 50%,transparent 58%);background-size:300% 100%;background-repeat:no-repeat;animation:nsheen 1.5s ease-in-out 1}
+@keyframes nsheen{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes flick{0%{opacity:1}8%{opacity:.15}16%{opacity:1}30%{opacity:.35}38%{opacity:1}55%{opacity:.05}64%{opacity:.9}72%{opacity:.3}80%,100%{opacity:1}}
 .bdw{position:relative;flex:1 1 0;display:flex}
 .bdw>#hbd{flex:1 1 0;width:100%}
@@ -1178,7 +1181,7 @@ function nameOf(seed){return'_v20_'+(CNAMES[seed]||nums(seed).join(''))}
 const RAREHEAD=/^bevel |hot pink|blue circle|bear|music note/i;
 function isRareSpirit(ch){if(!ch)return false;if(ch.nohead||ch.flat)return true;const hd=KIT.heads&&KIT.heads[ch.heads];return !!(hd&&RAREHEAD.test(hd.name||''))}
 /* the same flash of light as the logo, once each time a rare spirit is shown */
-function flashRare(seed,el){const rare=!!cur&&cur.seed===seed&&isRareSpirit(cur);el.classList.toggle('rare',rare);el.classList.remove('flick');if(rare){void el.offsetWidth;el.classList.add('flick')}}
+function flashRare(seed,el){const rare=!!cur&&cur.seed===seed&&isRareSpirit(cur);el.classList.toggle('rare',rare);el.classList.remove('flick','sheen');if(rare){void el.offsetWidth;el.classList.add('sheen')}}
 /* the numbers in the name box switch typeface from number to number, like the logo; a two-digit number keeps one face */
 const FACES=['"Unbounded",sans-serif;font-weight:800','"Poiret One",sans-serif;font-weight:400','"Archivo Black",sans-serif;font-weight:400','"Fraunces",serif;font-style:italic;font-weight:900',
   '"Syne",sans-serif;font-weight:800','"Bungee Outline",sans-serif;font-weight:400','"DM Serif Display",serif;font-style:italic;font-weight:400','Helvetica,Arial,sans-serif;font-weight:400',
