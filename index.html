@@ -509,6 +509,16 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .wallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .wallcard{background:#fff;border:3px solid #ff2d95;padding:8px;text-align:center}
 .wallcard img{width:100%;height:auto;display:block;cursor:pointer}
+.cmtTog{margin-top:6px;width:100%;padding:6px;background:#fff;color:#ff2d95;border:2px solid #ff2d95;font:800 13px Arial,Helvetica,sans-serif;cursor:pointer}
+.cmts{text-align:left;margin-top:6px}
+.cmts[hidden]{display:none}
+.cmt{margin:4px 0;font:600 13px Arial,Helvetica,sans-serif;color:#000;word-break:break-word;position:relative;padding-right:22px}
+.cmt b{color:#ff2d95}
+.cmtDel{position:absolute;right:0;top:-2px;background:none;border:0;color:#ff2d95;font:800 16px Arial,Helvetica,sans-serif;cursor:pointer}
+.cmtRow{display:flex;gap:6px;margin-top:6px}
+.cmtRow input{flex:1;min-width:0;font:600 13px Arial,Helvetica,sans-serif;padding:6px;border:2px solid #000}
+.cmtRow button{font:800 13px Arial,Helvetica,sans-serif;background:#ff2d95;color:#fff;border:2px solid #ff2d95;padding:6px 10px;cursor:pointer}
+.cmtLock{font:800 13px Arial,Helvetica,sans-serif;color:#ff2d95;text-align:center;margin:6px 0}
 .wallcard p{margin:6px 0;font:800 13px Arial,Helvetica,sans-serif;color:#000;word-break:break-word}
 .wallcard button{background:#ff2d95;color:#fff;border:0;padding:6px 10px;font:800 13px Arial,Helvetica,sans-serif;cursor:pointer}
 .vspace{display:none;width:220px;flex:none}
@@ -1938,13 +1948,27 @@ $('vmsg').before($('flip'));$('flip').removeAttribute('role');
 $('vRen').onclick=()=>{if(!vch)return;fBuf=CNAMES[vch.seed]||'';fLast=null;fUp=true;fShow();$('fhint').textContent='Tap a key again to change the letter';$('flip').hidden=false;$('flip').scrollIntoView({behavior:'smooth',block:'nearest'});$('flip').querySelector('[data-k="2"]').focus({preventScroll:true})};
 {const _sv=syncVFav;syncVFav=function(){_sv.apply(this,arguments);$('vRen').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed));$('vPost').hidden=!(vch&&favs.some(f=>f.ch.seed===vch.seed)&&window.__wall&&window.__wall.signed());$('vPost').textContent='Post to the Wall'}}
 /* public wall: anyone can look; signed-in people can post a favorite, report a spirit, or remove their own */
+const CMT_EXTRA=['nigga','niggas','niggers','fucker','fuckers','fucking','motherfucker'];
+function cmtBad(v){return String(v||'').toLowerCase().split(/[^a-z0-9@$]+/).some(w=>{const t=w.replace(/@/g,'a').replace(/\$/g,'s').replace(/[0-9]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b'})[c]||c).replace(/[^a-z]/g,'');return !!t&&(BADWORDS.some(b=>t===b||t===b+'s'||t===b+'er'||t===b+'ers'||t===b+'ing'||t===b+'ed')||CMT_EXTRA.includes(t))})}
 function openWall(){$('wallV').hidden=false;const g=$('wallGrid');g.textContent='Loading…';$('wallMsg').textContent='';
-  window.__wall.list().then(rows=>{g.textContent='';if(!rows.length){g.textContent='No spirits posted yet.';return}
+  window.__wall.list().then(async rows=>{g.textContent='';if(!rows.length){g.textContent='No spirits posted yet.';return}
+    const cs=await window.__wall.comments(rows.map(r=>r.id));
     rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}im.style.cursor='pointer';im.onclick=()=>{$('wallV').hidden=true;openView(row.recipe,false)};c.append(im);
       const cap=document.createElement('p');cap.textContent=(row.recipe.cname?'_v20_'+row.recipe.cname:nameOf(row.recipe.seed))+' · '+row.display;c.append(cap);
       const mine=window.__wall.me()===row.user_id,b=document.createElement('button');b.textContent=mine?'Remove':'Report';
-      b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);g.append(c)})})
-  .catch(e=>{g.textContent='';$('wallMsg').textContent=e.message})}
+      b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);
+      const mc=cs.filter(x=>x.wall_id===row.id);
+      const tog=document.createElement('button');tog.className='cmtTog';tog.textContent='Comments ('+mc.length+')';
+      const box=document.createElement('div');box.className='cmts';box.hidden=true;tog.onclick=()=>{box.hidden=!box.hidden};
+      mc.forEach(x=>{const p=document.createElement('p');p.className='cmt';const who=document.createElement('b');who.textContent=x.name;p.append(who,' '+x.body);
+        if(window.__wall.me()===x.user_id){const d=document.createElement('button');d.className='cmtDel';d.textContent='×';d.onclick=async()=>{try{await window.__wall.delComment(x.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};p.append(d)}box.append(p)});
+      if(window.__wall.signed()){const r2=document.createElement('div');r2.className='cmtRow';const inp=document.createElement('input');inp.maxLength=140;inp.placeholder='Say something nice';
+        const send=document.createElement('button');send.textContent='Send';
+        send.onclick=async()=>{const v=inp.value.trim(),m=$('wallMsg');if(!v)return;if(cmtBad(v)){m.textContent='Keep comments clean, no bad words.';return}send.disabled=true;try{await window.__wall.addComment(row.id,v);openWall()}catch(e){m.textContent=e.message;send.disabled=false}};
+        r2.append(inp,send);box.append(r2)}
+      else{const lk=document.createElement('p');lk.className='cmtLock';lk.textContent='🔒 Sign in to comment';box.append(lk)}
+      c.append(tog,box);g.append(c)})
+  }).catch(e=>{g.textContent='';$('wallMsg').textContent=e.message})}
 $('wallOpen').onclick=openWall;window.__badName=badName;
 function syncWallMain(){const b=$('wallMain');if(!b||!window.__wall)return;const on=!!window.__wall.signed();b.classList.toggle('locked',!on);b.textContent=on?'Public wall':'🔒 Public wall';b.onclick=()=>{if(on)openWall();else if(window.__openAcct)window.__openAcct()}}
 window.__syncWall=syncWallMain;setTimeout(syncWallMain,600);$('wallClose').onclick=()=>{$('wallV').hidden=true};
@@ -2017,6 +2041,9 @@ window.__wall={
  async list(){const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall?select=id,user_id,display,recipe,reports&order=created_at.desc&limit=60',{headers:H(t)});if(!r.ok){const m=await r.text();throw new Error('Wall error '+r.status+': '+m.slice(0,160))}const rows=await r.json();const ids=[...new Set(rows.map(x=>x.user_id))];const map={};if(ids.length){const p=await fetch(SB+'/rest/v1/profiles?select=user_id,username&user_id=in.('+ids.join(',')+')',{headers:H(t)});if(p.ok)(await p.json()).forEach(x=>{map[x.user_id]=x.username})}rows.forEach(x=>{if(map[x.user_id])x.display='@'+map[x.user_id]});return rows},
  async post(recipe){const t=await token();if(!t||!ses)throw new Error('Sign in to post');const r=await fetch(SB+'/rest/v1/wall',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,display:'fan '+ses.id.slice(0,4),recipe:recipe})});if(!r.ok)throw new Error('Could not post, try again');},
  async report(id){const r=await fetch(SB+'/rest/v1/rpc/report_wall',{method:'POST',headers:H(),body:JSON.stringify({wid:id})});if(!r.ok)throw new Error('Could not report, try again')},
+ async comments(ids){if(!ids.length)return[];const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall_comments?select=id,wall_id,user_id,body&wall_id=in.('+ids.join(',')+')&order=created_at.asc&limit=500',{headers:H(t)});if(!r.ok)return[];const rows=await r.json();const uids=[...new Set(rows.map(x=>x.user_id))];const map={};if(uids.length){const p=await fetch(SB+'/rest/v1/profiles?select=user_id,username&user_id=in.('+uids.join(',')+')',{headers:H(t)});if(p.ok)(await p.json()).forEach(x=>{map[x.user_id]=x.username})}rows.forEach(x=>{x.name=map[x.user_id]?'@'+map[x.user_id]:'fan '+x.user_id.slice(0,4)});return rows},
+ async addComment(wid,body){const t=await token();if(!t||!ses)throw new Error('Sign in to comment');const r=await fetch(SB+'/rest/v1/wall_comments',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({wall_id:wid,user_id:ses.id,body:body})});if(!r.ok)throw new Error('Could not post comment ('+r.status+')')},
+ async delComment(id){const t=await token();const r=await fetch(SB+'/rest/v1/wall_comments?id=eq.'+id,{method:'DELETE',headers:{...H(t),'Prefer':'return=minimal'}});if(!r.ok)throw new Error('Could not delete comment')},
  async remove(id){const t=await token();const r=await fetch(SB+'/rest/v1/wall?id=eq.'+id,{method:'DELETE',headers:{...H(t),'Prefer':'return=minimal'}});if(!r.ok)throw new Error('Could not remove, try again')}
 };
 window.__uname={
