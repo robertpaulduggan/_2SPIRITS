@@ -488,6 +488,8 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .vpost:active:not([disabled]){transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(40,18,4,.6),0 1px 0 #3a1d08}
 .vpost:disabled{opacity:.75;cursor:default}
 .vpost[hidden]{display:none}
+.wallmain{display:block;width:var(--w);box-sizing:border-box;margin:8px auto 0;font-size:16px}
+.wallmain.locked{opacity:.9}
 .wallopen{display:none;flex:1 1 100%;min-height:46px;align-items:center;justify-content:center;background:#fff;color:#ff2d95;border:3px solid #ff2d95;font:800 15px Arial,Helvetica,sans-serif;cursor:pointer}
 .arch.fav .bar #wallOpen{display:flex;order:3}
 .wallv{position:fixed;inset:0;z-index:36;background:#fff repeating-conic-gradient(#ffc2e0 0 25%,#fff 0 50%) 0 0/42px 42px;overflow:auto;padding:16px;font-family:Arial,Helvetica,sans-serif}
@@ -845,6 +847,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
   <button class="swarmb" id="swarmBtn" aria-disabled="true"><svg class="lk" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f2c94c"/><stop offset=".6" stop-color="#b8860b"/><stop offset="1" stop-color="#f5d77a"/></linearGradient></defs><path class="shk" d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="url(#lkg)" stroke-width="3"/><rect x="3" y="12" width="18" height="14" rx="2" fill="url(#lkg)" stroke="#8a6206" stroke-width="1"/><rect x="11" y="17" width="2" height="5" rx="1" fill="#7a5406"/></svg><span class="swt">Swarm</span><span class="price"><i class="fmark cost"></i>15</span></button>
   <p class="swnote" id="swNote" role="status" hidden></p>
   <section class="shelf" id="shelf" aria-label="Favorite spirits"><h3>♡ Favorite spirits<button class="favopen" id="favOpen" hidden>Open favorites →</button></h3><div class="row" id="shelfRow"></div><p class="shint" id="shint">Tap the ♡ on a spirit to keep it here.</p><div class="curtain" id="curtain" aria-label="Locked. Save a PNG to open your favorites"><div class="cv"></div><div class="cl"></div><div class="cr"></div><span class="clab">♡ Save a PNG to open</span></div></section>
+<button id="wallMain" class="vpost wallmain" type="button">Public wall</button>
   <p class="acct"><button id="acctBtn">Sign in to save your spirits</button></p>
   <footer class="by"><img src="byline.png" alt="by @_RVISU0202"></footer>
   <div class="suprow"><div class="socl"><a class="socf" href="https://www.instagram.com/_virus2020/" target="_blank" rel="noopener" aria-label="2SPIRITS creator fairy boy"><span class="socfairy" aria-hidden="true"></span></a><a class="socig" href="https://www.instagram.com/_virus2020/" target="_blank" rel="noopener" aria-label="Instagram: @_virus2020"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#000" stroke-width="2.2"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="#000" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.35" fill="#000"/></svg></a></div><section class="support" aria-label="Support 2SPIRITS"><a href="https://venmo.com/u/robin-virus" target="_blank" rel="noopener"><span class="supp-h">SUPPORT_2SPIRITS<span class="supp-click"> | Click here</span></span><span class="supp-c">“your donation means 2 much”</span></a></section><div class="socr"><a class="socig" href="mailto:virus2020inc@gmail.com" aria-label="Email: virus2020inc@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#000" stroke-width="2.2"/><rect x="6" y="7.5" width="12" height="9" rx="1" fill="none" stroke="#000" stroke-width="2"/><path d="M6.4 8l5.6 4.4L17.6 8" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg></a><a class="socf" href="https://www.instagram.com/_virus2020/" target="_blank" rel="noopener" aria-label="2SPIRITS creator fairy boy (right)"><span class="socfairy" aria-hidden="true"></span></a></div></div>
@@ -1942,7 +1945,9 @@ function openWall(){$('wallV').hidden=false;const g=$('wallGrid');g.textContent=
       const mine=window.__wall.me()===row.user_id,b=document.createElement('button');b.textContent=mine?'Remove':'Report';
       b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);g.append(c)})})
   .catch(e=>{g.textContent='';$('wallMsg').textContent=e.message})}
-$('wallOpen').onclick=openWall;window.__badName=badName;$('wallClose').onclick=()=>{$('wallV').hidden=true};
+$('wallOpen').onclick=openWall;window.__badName=badName;
+function syncWallMain(){const b=$('wallMain');if(!b||!window.__wall)return;const on=!!window.__wall.signed();b.classList.toggle('locked',!on);b.textContent=on?'Public wall':'🔒 Public wall';b.onclick=()=>{if(on)openWall();else if(window.__openAcct)window.__openAcct()}}
+window.__syncWall=syncWallMain;setTimeout(syncWallMain,600);$('wallClose').onclick=()=>{$('wallV').hidden=true};
 $('vPost').onclick=()=>{if(!vch)return;const b=$('vPost');b.textContent='Posting…';
   window.__wall.post(Object.assign(chData(vch),{cname:CNAMES[vch.seed]||null})).then(()=>{b.textContent='Posted to the Wall ✓'}).catch(e=>{b.textContent=e.message})};
 }
@@ -2005,7 +2010,7 @@ async function doAuth(make){const em=$a('acEmail').value.trim(),pw=$a('acPw').va
     s.email=s.email||em;keep(s);$a('acPw').value='';m.textContent='';closeSheet();try{sessionStorage.removeItem('2s-synced')}catch(e){}await syncIn();checkUname()}
   catch(e){m.textContent=/invalid login/i.test(e.message)?'Wrong email or password.':/already registered|already exists/i.test(e.message)?'That email already has an account. Tap Sign in.':e.message}
   finally{$a('acSignIn').disabled=$a('acMake').disabled=false}}
-async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep(null);cloudReady=false;lastPush='';if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:H(t)}).catch(()=>{});closeSheet()}
+async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep(null);if(window.__syncWall)window.__syncWall();cloudReady=false;lastPush='';if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:H(t)}).catch(()=>{});closeSheet()}
 window.__wall={
  signed:()=>!!ses,
  me:()=>ses?ses.id:null,
@@ -2019,7 +2024,7 @@ window.__uname={
  async set(name){const t=await token();if(!t||!ses)throw new Error('Sign in first');const r=await fetch(SB+'/rest/v1/profiles',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,username:name})});if(r.status===409)throw new Error('That username is taken, try another');if(!r.ok)throw new Error('Could not save ('+r.status+')')}
 };
 function openUname(){$a('unV').hidden=false;$a('unMsg').textContent='';setTimeout(()=>$a('unIn').focus(),50)}
-async function checkUname(){if(!ses)return;let u;try{u=await window.__uname.mine()}catch(e){return}if(!u)openUname()}
+async function checkUname(){if(window.__syncWall)window.__syncWall();if(!ses)return;let u;try{u=await window.__uname.mine()}catch(e){return}if(!u)openUname()}
 async function saveUname(){const v=$a('unIn').value.trim().toLowerCase(),m=$a('unMsg');
   if(!/^[a-z0-9](?:[a-z0-9_]{1,14}[a-z0-9])?$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores. No underscore at the start or end.';return}
   const core=v.replace(/_/g,'');
