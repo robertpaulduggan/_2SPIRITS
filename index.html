@@ -2124,5 +2124,25 @@ if(ses){lsSet('2s-fb-fbwh','1');syncIn();setTimeout(checkUname,1500)}
 </script>
 <!-- visit counter (GoatCounter, no personal data): stats at https://2spirits.goatcounter.com -->
 <script data-goatcounter="https://2spirits.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+/* Checkerboard interface: the spirit box's checks line up with the page checks behind it (same 32px grid, same phase) */
+(function(){
+  function alignChecks(){
+    const st=document.querySelector('.stage');
+    if(!st)return;
+    if(!document.documentElement.classList.contains('ichk')){st.style.backgroundPosition='';return}
+    const r=st.getBoundingClientRect();
+    const x=(r.left+window.scrollX+st.clientLeft)%32, y=(r.top+window.scrollY+st.clientTop)%32;
+    st.style.backgroundPosition=(-x)+'px '+(-y)+'px';
+  }
+  window.__alignChecks=alignChecks;
+  window.addEventListener('resize',alignChecks);
+  window.addEventListener('orientationchange',alignChecks);
+  if(window.ResizeObserver){const ro=new ResizeObserver(alignChecks);ro.observe(document.body)}
+  new MutationObserver(alignChecks).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('DOMContentLoaded',alignChecks);
+  setTimeout(alignChecks,300);setTimeout(alignChecks,1200);
+})();
+</script>
 </body>
 </html>
