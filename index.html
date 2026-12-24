@@ -1871,7 +1871,7 @@ function saveFavs(){ls.set('2s-favs',JSON.stringify(favs.map(f=>chData(f.ch))));
 function syncHeart(){const on=!!cur&&favs.some(f=>f.ch===cur||f.ch.seed===cur.seed);$('favh').setAttribute('aria-pressed',on);$('favh').setAttribute('aria-label',on?'Remove from favorites':'Save to favorites');const fb=$('favBtn');fb.setAttribute('aria-pressed',on);fb.setAttribute('aria-label',on?'Remove from favorites':'Save to favorites');fb.title=on?'Remove from favorites':'Favorite'}
 function drawShelf(){favTot();const r=$('shelfRow');r.textContent='';favs.slice().reverse().forEach(f=>{const b=document.createElement('button');b.setAttribute('aria-label',nameOf(f.ch.seed));const im=document.createElement('img');im.src=f.run;im.alt='';b.append(im);b.onclick=()=>{show(f.ch,true);setTimeout(syncHeart,200)};r.append(b)});$('shint').hidden=!(favOn&&!favs.length);$('favOpen').hidden=!(favOn&&favs.length>=3);$('shelf').classList.toggle('open',favOn)}
 function addFav(ch){if(!ch||favs.some(f=>f.ch.seed===ch.seed))return;favs.push({ch,run:favThumb(ch)});saveFavs()}
-function savedPng(ch){if(!ch)return;if(!favOn){favUnlock(true,ch);return}addFav(ch);syncHeart();drawShelf()}   /* every saved PNG goes into favorites */
+function savedPng(ch){if(!ch)return;if(!favOn)favUnlock(true,ch)}   /* the first saved PNG becomes the first favorite and unlocks the heart; later saves don't favorite */
 function favUnlock(first,ch=cur){if(favOn)return;favOn=true;document.documentElement.classList.add('favon');ls.set('2s-favon','1');
   if(first)addFav(ch);   /* the spirit they just saved is waiting behind the curtain */
   syncHeart();drawShelf();
