@@ -1140,11 +1140,12 @@ function render(c,W,ch,clear,rec){
   const FX={eye:[0,.04,.6],triangle:[0,.16,.72],sun:[0,.02,.6],moon:[-.17,.06,.6],quarter:[-.02,.27,.6],eighth:[-.16,.27,.5],sixteenth:[-.16,.27,.5]}[(/(eye|triangle|sun|moon|quarter|eighth|sixteenth)( music note)? head/.exec(ch.nohead?'':Hd.name||'')||[])[1]];
   c.save();if(FX){const fx=W/2,fy=hy+hh/2;c.translate(fx+FX[0]*hw,fy+FX[1]*hh);c.scale(FX[2],FX[2]);c.translate(-fx,-fy)}
   /* eyes are sized from the head's overall size (not just its width), so tall or narrow heads still get big superflat eyes */
-  const Bz=Math.sqrt(hw*hh),gap=Math.min(hw*.3,Bz*(.21+jp(.02)))*(mac?1.3:1)*(o.emoji?.8:1),es=Bz*.31*j(.08)*(o.emoji?1.25:1)*(mac?1.7:rng(ch.seed^0x71e)()<.06?.55:1),   /* about 1 in 17: rare little-eyed spirit */
+  const LE=!mac&&rng(ch.seed^0x71e)()<.06;   /* the rare little-eyed spirit (same roll as the eye size below) */
+  const Bz=Math.sqrt(hw*hh),gap=Math.min(hw*.3,Bz*(.21+jp(.02)))*(mac?1.3:1)*(o.emoji?.8:1),es=Bz*.31*j(.08)*(o.emoji?1.25:1)*(mac?1.7:LE?.69:1),   /* about 1 in 17: rare little-eyed spirit */
     EW=(im,s)=>s*Math.max(.8,Math.min(1.45,Math.sqrt(im.width/im.height))),DF=(ch.v>=7&&!ch.nohead&&!ch.flat&&/^head 1[78]\./.test(Hd.name||''))||(ch.v>=19&&!ch.nohead&&/^smile head/.test(Hd.name||'')),   /* v19: the smile heads have their eyes raised too, into the two holes */   /* the two pencil-drawn faces (head 17 and 18): new eyes sit right over the drawn eyes and cover them */
     eyY=DF?hy+hh*(/^smile head/.test(Hd.name||'')?.37:.394):hy+hh*(o.eyeY+jp(.03)),span=2*gap+es;
   const C=get('blush');
-  if(C){L.push({k:'blush',name:'Blush',img:C.img});const cy=eyY+es*.85;
+  if(C){L.push({k:'blush',name:'Blush',img:C.img});const cy=eyY+es*(LE?.55:.85);   /* little-eyed spirits: blush sits higher, closer to the small eyes */
     if(C.kind==='pair')dp('blush',C.img,W/2,cy,span*1.2*j(.08),0,false);
     else{const s=es*.85;dp('blush',C.img,W/2-gap-es*.15,cy,s,0,false);dp('blush',C.img2||C.img,W/2+gap+es*.15,cy,s,0,!C.img2)}}
   const E1=get('eyes');
