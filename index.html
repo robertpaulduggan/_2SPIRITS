@@ -577,6 +577,10 @@ html.fble .purse .fmark{background:linear-gradient(180deg,#f0ffd0 0%,#c4ff6a 22%
 html.fble .purse .fmw{filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.9)) drop-shadow(1px 1.5px 0 rgba(30,75,0,.6));transform:translateZ(0)}
 html.fble .purse.up .fmark{animation:none}
 html.fble .purse.up .fmw{animation:purse .4s cubic-bezier(.2,.8,.3,1.3)}
+html.fbpe .purse .fmark{background:linear-gradient(180deg,#ffe3f3 0%,#ff8fcb 22%,#ff2d95 48%,#b8005f 58%,#ff5cae 78%,#ffd2ea 100%)}
+html.fbpe .purse .fmw{filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.9)) drop-shadow(1px 1.5px 0 rgba(120,0,50,.6));transform:translateZ(0)}
+html.fbpe .purse.up .fmark{animation:none}
+html.fbpe .purse.up .fmw{animation:purse .4s cubic-bezier(.2,.8,.3,1.3)}
 .purse.up .fmark{animation:purse .4s cubic-bezier(.2,.8,.3,1.3)}
 .fbrain{position:fixed;inset:0;z-index:44;overflow:hidden;pointer-events:none}.fbrain img{position:absolute;left:0;top:0;height:auto;will-change:transform}
 /* a finger-sized zone for the X, so a near miss doesn't press Backdrop instead */
@@ -691,7 +695,7 @@ html.swlock .arch.fav .bar #favSwarm{background:#fff;color:#ff2d95;cursor:defaul
 html.ipink:not(.t1):not(.t2):not(.t3):not(.t4):not(.t5):not(.tck):not(.tbk):not(.tbg):not(.tbf):not(.tbm):not(.tpf):not(.tpm) .top-lm{background:#fff!important}html.ipink.fbp .purse .fmark{background:#fff}html.ipink .btns .go{background:#fff;color:#ff2d95;border-color:#fff}html.ipink .btns button:not(.go){border-color:#fff}.ifc .ifsw.ichk,html.ichk,html.ichk body{background:#fff repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/24px 24px}
 html.idark,html.idark body{background:#000}html.idark main.lab,html.idark header.top{--ink:#fff;--mute:#aaa;--line:#fff;color:#fff}   /* only the home page turns light-on-dark; the Archive, Swarm and other pages keep their own colors */
 html.idark .btns button{border-color:#fff}html.idark .purse{color:#fff}
-html.idark:not(.fbp):not(.fbl):not(.fble) .purse .fmark{background:#fff} .fbc.fbl .fmark{background:#7ce300} .fbc.fble .fmark{background:linear-gradient(180deg,#f0ffd0 0%,#c4ff6a 22%,#7ce300 48%,#4f9e00 58%,#93f02a 78%,#dcffa8 100%)} .fbc.fble:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(40,90,0,.3))} .fbc.shake{animation:gshake .5s ease}
+html.idark:not(.fbp):not(.fbl):not(.fble):not(.fbpe) .purse .fmark{background:#fff} .fbc.fbl .fmark{background:#7ce300} .fbc.fble .fmark{background:linear-gradient(180deg,#f0ffd0 0%,#c4ff6a 22%,#7ce300 48%,#4f9e00 58%,#93f02a 78%,#dcffa8 100%)} .fbc.fble:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(40,90,0,.3))} .fbc.fbpe .fmark{background:linear-gradient(180deg,#ffe3f3 0%,#ff8fcb 22%,#ff2d95 48%,#b8005f 58%,#ff5cae 78%,#ffd2ea 100%)} .fbc.fbpe:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(120,0,50,.3))} .fbc.shake{animation:gshake .5s ease}
 .fbc .lgn{flex-wrap:wrap;gap:2px 8px}.fbc .lgn small{flex-basis:100%}
 .lvlup.fbp{background:none!important;color:#ff2d95!important;-webkit-text-fill-color:#ff2d95}
 @keyframes purse{40%{transform:translateY(-4px) scale(1.12)}}
@@ -903,13 +907,13 @@ function eyeMid(img){if(eyeMidCache.has(img))return eyeMidCache.get(img);
   eyeMidCache.set(img,off);return off}
 /* how far (in canvas units) to lift an eye so its drawn pixels sit on the eye line (v10 only; old spirits keep their look) */
 function eyeLift(ch,img,s,fit){if(!(ch.v>=10))return 0;const k=fit?s/Math.max(img.width,img.height):s/img.width;return eyeMid(img)*img.height*k}
-let LIME=false;const limeCache=new WeakMap();
-function limeHalo(img){if(limeCache.has(img))return limeCache.get(img);
+let LIME=false,GLOWC='#b8ff3a';const limeCache=new WeakMap();
+function limeHalo(img){let mm=limeCache.get(img);if(!mm){mm=new Map();limeCache.set(img,mm)}if(mm.has(GLOWC))return mm.get(GLOWC);
   const pad=Math.round(Math.max(img.width,img.height)*.05),t=mkC(img.width,img.height),tx=t.getContext('2d');
-  tx.drawImage(img,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle='#b8ff3a';tx.fillRect(0,0,t.width,t.height);
+  tx.drawImage(img,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=GLOWC;tx.fillRect(0,0,t.width,t.height);
   const k=mkC(img.width+2*pad,img.height+2*pad),g=k.getContext('2d');g.globalAlpha=.14;
   for(let a=0;a<16;a++){const th=a/16*Math.PI*2;g.drawImage(t,pad+Math.cos(th)*pad,pad+Math.sin(th)*pad)}
-  const H={c:k,pad};limeCache.set(img,H);return H}
+  const H={c:k,pad};mm.set(GLOWC,H);return H}
 function drawPart(c,img,cx,cy,s,rot,flip,fitMax){const k=fitMax?s/Math.max(img.width,img.height):s/img.width,w=img.width*k,h=img.height*k;
   c.save();c.translate(cx,cy);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);
   if(LIME){const H=limeHalo(img),q=w/img.width,hw=H.c.width*q,hh=H.c.height*q,x0=-w/2-H.pad*q,y0=-h/2-H.pad*q,m=c.getTransform(),W=c.canvas.width;
@@ -936,7 +940,7 @@ function macroFit(ch){if(MFIT.has(ch))return MFIT.get(ch);const n=480,z=.4,k=mkC
   if(b>=0){const half=Math.max(n/2-a,b+1-n/2)+1;f=[Math.min(.94/(2*half/n/z),.94/((u-t+3)/n/z)),.5,((t+u+1)/2/n-.5)/z+.5]}
   MFIT.set(ch,f);return f}
 function render(c,W,ch,clear,rec){
-  LIME=!!(ch.lime&&ch.v>=10);
+  LIME=!!((ch.glow||ch.lime)&&ch.v>=10);GLOWC=ch.glow||'#b8ff3a';
   const mac=!!(ch.macro&&ch.nohead&&!ch.flat);
   const o=ch.flat?Object.assign({},O,{jitter:O.jitter*.45,eyeSize:O.eyeSize*1.45,eyeGap:O.eyeGap*1.18,mouthSize:O.mouthSize*1.4,noseSize:O.noseSize*1.5,eyeY:O.eyeY-.02,mouthY:O.mouthY+.03}):ch.nohead?Object.assign({},O,{jitter:O.jitter*.45}):ch.v>=5&&(ch.seed>>>9)%100<65?Object.assign({},O,{emoji:1,eyeY:O.eyeY+.01,mouthSize:O.mouthSize*1.25,mouthY:O.mouthY-.04,noseSize:O.noseSize*1.2,browY:O.browY+.03}):O,   /* about 2 in 3 new spirits get emoji proportions: bigger eyes set closer, a bigger mouth pulled up closer. flat colour squares: bigger, bolder features so the face holds up against the big flat field */r=rng(ch.seed),j=a=>1+(r()*2-1)*a*o.jitter,jp=a=>(r()*2-1)*a*o.jitter,on=partsFor(ch),get=k=>on.has(k)&&KIT[k].length?KIT[k][ch[k]%KIT[k].length]:null;
   const L=[],dp=(k,...a)=>{if(!HID.has(k))drawPart(c,...a)};
@@ -1034,7 +1038,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:10};if(document.documentElement.classList.contains('fble'))ch.lime=true;for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:10};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
@@ -1719,7 +1723,7 @@ window.spendSpirits=spendSpirits;
 if(ls.get('2s-swbought')){openSwarmLock(false);document.documentElement.classList.remove('nosw')}
 drawPurse();
 /* fairy boy logos: earned from the spirit counter, then kept for good. The pick colours the fairy boy beside the counter */
-const FAIRIES=[['','Classic',0],['fbp','Pink',250],['fbl','Lime',0,25],['fble','Lime embossed',0,50]];   /* a 4th entry = bought with spirits instead of earned */
+const FAIRIES=[['','Classic',0],['fbp','Pink',250],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbpe','Pink embossed',0,150]];   /* a 4th entry = bought with spirits instead of earned */
 const fbOwned=k=>!!ls.get('2s-fb-'+k);
 let fbBest=+(ls.get('2s-fbbest')||0)||0;
 function applyFairy(k){const r=document.documentElement;for(const f of FAIRIES)if(f[0])r.classList.toggle(f[0],f[0]===k)}
