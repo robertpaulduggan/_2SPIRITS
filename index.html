@@ -568,6 +568,7 @@ html:not(.layown) .laybuy{display:block}
 .cmtRow input{background:rgba(255,236,200,.55);border:2px solid rgba(40,18,4,.7);box-shadow:inset 0 2px 4px rgba(40,18,4,.5)}
 .cmtLock{color:#3a1d08!important;text-shadow:0 1px 0 rgba(255,236,200,.7)}
 .cmtDel{color:#8a2a10!important}
+.vposted{font:700 13px Arial,Helvetica,sans-serif;text-align:center;margin:6px 0 0;opacity:.85}
 .wallcard p{margin:6px 0;font:800 13px Arial,Helvetica,sans-serif;color:#000;word-break:break-word}
 .wallcard button{background:#ff2d95;color:#fff;border:0;padding:6px 10px;font:800 13px Arial,Helvetica,sans-serif;cursor:pointer}
 .vspace{display:none;width:220px;flex:none}
@@ -955,6 +956,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
       <div class="sframe"><div class="stage nobg" id="vstage"><canvas id="vcv" width="1000" height="1000"></canvas></div>
       <div class="ants" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="name" id="vname"></div>
+      <div class="vposted" id="vposted" hidden></div>
     </div></div>
     <aside class="layers" aria-label="Layers">
       <button class="lh layTog" id="layToggle" type="button" aria-expanded="true"><span>Layers</span><span class="mut">Normal · 100% <span class="layarr" aria-hidden="true">▾</span></span></button>
@@ -1446,7 +1448,7 @@ let vch=null;const vcv=$('vcv'),vctx=vcv.getContext('2d');
 let vBD=null,bdN=0;
 function withV(fn){const keep=HID,kb=BD;HID=VHID;BD=vBD;try{return fn()}finally{HID=keep;BD=kb}}
 function paintView(){withV(()=>render(vctx,1000,vch,undefined,true));$('vstage').classList.toggle('nobg',VHID.has('bg')&&!(vBD&&!VHID.has('backdrop')));renderLayers()}
-function openView(ch,withBd){$('view').classList.remove('nolayers');$('flip').hidden=true;setTimeout(refit,60);if(ch.nohead&&!ch.flat&&!ch.bdoff)withBd=true;vch=ch;vBD=null;bdN=0;$('vBd').textContent='Add backdrop';$('vBdOff').hidden=true;if(withBd)bdFor(bdIndexOf(ch),ch).then(b=>{if(vch!==ch)return;vBD=b;VHID.delete('backdrop');$('vBd').textContent='New backdrop';$('vBdOff').hidden=false;paintView()});VHID.clear();VHID.add('bg');$('arch').hidden=true;$('view').hidden=false;tintName(ch,$('vname'));setName(ch.seed,$('vname'));paintView();$('vArc').focus({preventScroll:true});$('view').scrollTop=0}
+function openView(ch,withBd){$('view').classList.remove('nolayers');$('vposted').hidden=true;$('flip').hidden=true;setTimeout(refit,60);if(ch.nohead&&!ch.flat&&!ch.bdoff)withBd=true;vch=ch;vBD=null;bdN=0;$('vBd').textContent='Add backdrop';$('vBdOff').hidden=true;if(withBd)bdFor(bdIndexOf(ch),ch).then(b=>{if(vch!==ch)return;vBD=b;VHID.delete('backdrop');$('vBd').textContent='New backdrop';$('vBdOff').hidden=false;paintView()});VHID.clear();VHID.add('bg');$('arch').hidden=true;$('view').hidden=false;tintName(ch,$('vname'));setName(ch.seed,$('vname'));paintView();$('vArc').focus({preventScroll:true});$('view').scrollTop=0}
 const closeView=()=>{$('view').hidden=true};
 $('vArc').onclick=()=>{closeView();openArc()};
 $('vHome').onclick=()=>{closeView();$('arcBtn').focus()};
@@ -2039,7 +2041,7 @@ function checkWoodIface(){if(!window.__wall||ls.get('2s-if-iwood'))return;window
 function openWall(){$('wallV').hidden=false;checkWoodIface();const g=$('wallGrid');g.textContent='Loading…';$('wallMsg').textContent='';
   window.__wall.list().then(async rows=>{g.textContent='';if(!rows.length){g.textContent='No spirits posted yet.';return}
     const cs=await window.__wall.comments(rows.map(r=>r.id));
-    rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}im.style.cursor='pointer';im.onclick=()=>{$('wallV').hidden=true;openView(row.recipe,false);$('view').classList.add('nolayers')};c.append(im);
+    rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}im.style.cursor='pointer';im.onclick=()=>{$('wallV').hidden=true;openView(row.recipe,false);$('view').classList.add('nolayers');const vp=$('vposted');vp.textContent='Posted '+new Date(row.created_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});vp.hidden=false};c.append(im);
       const cap=document.createElement('p');cap.textContent=(row.recipe.cname?'_v20_'+row.recipe.cname:nameOf(row.recipe.seed))+' · '+row.display;c.append(cap);
       const mine=window.__wall.me()===row.user_id,b=document.createElement('button');b.textContent=mine?'Remove':'Report';
       b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);
@@ -2124,7 +2126,7 @@ async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep
 window.__wall={
  signed:()=>!!ses,
  me:()=>ses?ses.id:null,
- async list(){const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall?select=id,user_id,display,recipe,reports&order=created_at.desc&limit=60',{headers:H(t)});if(!r.ok){const m=await r.text();throw new Error('Wall error '+r.status+': '+m.slice(0,160))}const rows=await r.json();const ids=[...new Set(rows.map(x=>x.user_id))];const map={};if(ids.length){const p=await fetch(SB+'/rest/v1/profiles?select=user_id,username&user_id=in.('+ids.join(',')+')',{headers:H(t)});if(p.ok)(await p.json()).forEach(x=>{map[x.user_id]=x.username})}rows.forEach(x=>{if(map[x.user_id])x.display='@'+map[x.user_id]});return rows},
+ async list(){const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall?select=id,user_id,display,recipe,reports,created_at&order=created_at.desc&limit=60',{headers:H(t)});if(!r.ok){const m=await r.text();throw new Error('Wall error '+r.status+': '+m.slice(0,160))}const rows=await r.json();const ids=[...new Set(rows.map(x=>x.user_id))];const map={};if(ids.length){const p=await fetch(SB+'/rest/v1/profiles?select=user_id,username&user_id=in.('+ids.join(',')+')',{headers:H(t)});if(p.ok)(await p.json()).forEach(x=>{map[x.user_id]=x.username})}rows.forEach(x=>{if(map[x.user_id])x.display='@'+map[x.user_id]});return rows},
  async post(recipe){const t=await token();if(!t||!ses)throw new Error('Sign in to post');const dup=await fetch(SB+'/rest/v1/wall?select=id&user_id=eq.'+ses.id+'&'+encodeURIComponent('recipe->>seed')+'=eq.'+encodeURIComponent(String(recipe.seed)),{headers:H(t)});if(dup.ok&&(await dup.json()).length)throw new Error('Already on the wall');const r=await fetch(SB+'/rest/v1/wall',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,display:'fan '+ses.id.slice(0,4),recipe:recipe})});if(!r.ok)throw new Error('Could not post, try again');},
  async report(id){const r=await fetch(SB+'/rest/v1/rpc/report_wall',{method:'POST',headers:H(),body:JSON.stringify({wid:id})});if(!r.ok)throw new Error('Could not report, try again')},
  async comments(ids){if(!ids.length)return[];const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall_comments?select=id,wall_id,user_id,body&wall_id=in.('+ids.join(',')+')&order=created_at.asc&limit=500',{headers:H(t)});if(!r.ok)return[];const rows=await r.json();const uids=[...new Set(rows.map(x=>x.user_id))];const map={};if(uids.length){const p=await fetch(SB+'/rest/v1/profiles?select=user_id,username&user_id=in.('+uids.join(',')+')',{headers:H(t)});if(p.ok)(await p.json()).forEach(x=>{map[x.user_id]=x.username})}rows.forEach(x=>{x.name=map[x.user_id]?'@'+map[x.user_id]:'fan '+x.user_id.slice(0,4)});return rows},
