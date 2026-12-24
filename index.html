@@ -944,7 +944,8 @@ function render(c,W,ch,clear,rec){
     else{const s=es*o.browSize*1.1;dp('brows',B.img,W/2-gap,by,s,0,false);dp('brows',B.img2||B.img,W/2+gap,by,s,0,!B.img2)}}
   const v6=ch.v>=6&&!mac;   /* v6: nose and mouth sit below the eyes and stay smaller than them, so nothing piles on top of the eyes */
   const N=get('noses');if(N){L.push({k:'noses',name:'Nose',img:N.img});let ny=hy+hh*(o.noseY+(mac?.07:0)+jp(.03)),nw=hw*o.noseSize*(mac?1.9:1)*j(.15);if(v6){nw=Math.min(nw,es*.6);ny=Math.max(ny,eyY+es*.42)}dp('noses',N.img,W/2,ny,nw,0,false)}
-  const M=get('mouths');if(M){L.push({k:'mouths',name:'Mouth',img:M.img});let my=hy+hh*(o.mouthY+(mac?.19:0)+jp(.03)),mw=hw*o.mouthSize*(mac?2.15:1)*j(.15);if(v6){mw=Math.min(mw,span*.8);const mh=mw*M.img.height/M.img.width;my=Math.max(my,eyY+es*.55+mh*.5);my=Math.min(my,hy+hh*.9-mh*.5)}dp('mouths',M.img,W/2,my,mw,0,false)}
+  const M=get('mouths');if(M){L.push({k:'mouths',name:'Mouth',img:M.img});let my=hy+hh*(o.mouthY+(mac?.19:0)+jp(.03)),mw=hw*o.mouthSize*(mac?2.15:1)*j(.15);const mask=ch.v>=8&&/^mouth 5\.png$/i.test(M.name||'');if(mask)mw*=1.6;   /* the gas mask mouth reads better big: 1.6x on new spirits */
+    if(v6){mw=Math.min(mw,span*(mask?1.25:.8));const mh=mw*M.img.height/M.img.width;my=Math.max(my,eyY+es*.55+mh*.5);my=Math.min(my,hy+hh*.9-mh*.5)}dp('mouths',M.img,W/2,my,mw,0,false)}
   c.restore();c.restore();
   if(rec)LAYERS=L;
 }
