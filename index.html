@@ -2138,7 +2138,7 @@ async function saveUname(){const v=$a('unIn').value.trim().toLowerCase(),m=$a('u
   if(!/^[a-z0-9](?:[a-z0-9_]{1,14}[a-z0-9])?$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores. No underscore at the start or end.';return}
   const core=v.replace(/_/g,'');
   if(core==='2spirits'||(core==='virus2020'&&v!=='virus2020')||(window.__badName&&window.__badName(v))){m.textContent="That username isn't allowed.";return}
-  m.textContent='Saving…';try{await window.__uname.set(v);window.__myName=v;$a('unV').hidden=true}catch(e){m.textContent=e.message}}
+  m.textContent='Saving…';try{await window.__uname.set(v);window.__myName=v;$a('unV').hidden=true}catch(e){if(!ses){$a('unV').hidden=true;openSheet();return}m.textContent=e.message}}   /* not signed in: close the name box and open sign-in */
 $a('unSave').onclick=saveUname;$a('unIn').addEventListener('keydown',e=>{if(e.key==='Enter')saveUname()});
 window.__openAcct=openSheet;$a('acctBtn').onclick=openSheet;$a('acClose').onclick=closeSheet;$a('acSignIn').onclick=()=>doAuth(false);$a('acMake').onclick=()=>doAuth(true);$a('acSignOut').onclick=signOut;
 $a('acPw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth(false)});
