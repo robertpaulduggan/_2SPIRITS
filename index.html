@@ -442,7 +442,7 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .socig{display:block;width:34px;height:34px}
 .socig svg{display:block;width:100%;height:100%}
 .by img{display:block;width:100%;height:auto}
-.lm.flick{animation:flick .65s steps(1,end)}
+.lm.flick,.name.flick{animation:flick .65s steps(1,end)}
 @keyframes flick{0%{opacity:1}8%{opacity:.15}16%{opacity:1}30%{opacity:.35}38%{opacity:1}55%{opacity:.05}64%{opacity:.9}72%{opacity:.3}80%,100%{opacity:1}}
 .bdw{position:relative;flex:1 1 0;display:flex}
 .bdw>#hbd{flex:1 1 0;width:100%}
@@ -1074,6 +1074,11 @@ function render(c,W,ch,clear,rec){
 function nums(seed){const r=rng(seed^0x9e3779b9),n=[];for(let i=0;i<6;i++)n.push(Math.floor(r()*21));return n}
 let CNAMES={};try{CNAMES=JSON.parse(localStorage.getItem('2s-names')||'{}')}catch(e){}
 function nameOf(seed){return'_v20_'+(CNAMES[seed]||nums(seed).join(''))}
+/* rare spirits: no head at all, a plain colour, or one of the rare heads (bevel, hot pink, blue circle, bear, music note) */
+const RAREHEAD=/^bevel |hot pink|blue circle|bear|music note/i;
+function isRareSpirit(ch){if(!ch)return false;if(ch.nohead||ch.flat)return true;const hd=KIT.heads&&KIT.heads[ch.heads];return !!(hd&&RAREHEAD.test(hd.name||''))}
+/* the same flash of light as the logo, once each time a rare spirit is shown */
+function flashRare(seed,el){const rare=!!cur&&cur.seed===seed&&isRareSpirit(cur);el.classList.toggle('rare',rare);el.classList.remove('flick');if(rare){void el.offsetWidth;el.classList.add('flick')}}
 /* the numbers in the name box switch typeface from number to number, like the logo; a two-digit number keeps one face */
 const FACES=['"Unbounded",sans-serif;font-weight:800','"Poiret One",sans-serif;font-weight:400','"Archivo Black",sans-serif;font-weight:400','"Fraunces",serif;font-style:italic;font-weight:900',
   '"Syne",sans-serif;font-weight:800','"Bungee Outline",sans-serif;font-weight:400','"DM Serif Display",serif;font-style:italic;font-weight:400','Helvetica,Arial,sans-serif;font-weight:400',
@@ -1086,11 +1091,11 @@ function setName(seed,el=$('name')){if(CNAMES[seed]){setCustomName(seed,el);retu
 /* a renamed spirit: _v20_ stays, the rest is their name, each letter in a different font like the numbers */
 function setCustomName(seed,el){const r=rng(seed^0x7f4a7c15);el.textContent='';const pre=document.createElement('span');pre.textContent='_v20_';el.append(pre);let last=-1;
   for(const ch of CNAMES[seed]){let f=Math.floor(r()*FACES.length);if(f===last)f=(f+1)%FACES.length;last=f;const s=document.createElement('span');s.className='nf';s.style.cssText='font-family:'+FACES[f];s.textContent=ch;el.append(s)}
-  el.setAttribute('aria-label',nameOf(seed));if(el.classList.contains('name'))fitName(el)}
+  el.setAttribute('aria-label',nameOf(seed));if(el.classList.contains('name'))fitName(el);if(el.id==='name')flashRare(seed,el)}
 function setName0(seed,el=$('name')){const r=rng(seed^0x7f4a7c15);el.textContent='';const pre=document.createElement('span');pre.textContent='_v20_';el.append(pre);let last=-1;
   const q=rng(seed^0x77d1);
   for(const n of nums(seed)){const u=r()*FACES.length;let f=Math.floor(u);const rare=u-f>.955;if(f===last)f=(f+1)%FACES.length;last=f;const nf=q()<.125?NEWF[Math.floor(q()*NEWF.length)]:(rare?RARE_FACE:FACES[f]);const s=document.createElement('span');s.className='nf';s.style.cssText='font-family:'+nf;s.textContent=n;el.append(s)}
-  el.setAttribute('aria-label',nameOf(seed));if(el.classList.contains('name'))fitName(el)}
+  el.setAttribute('aria-label',nameOf(seed));if(el.classList.contains('name'))fitName(el);if(el.id==='name')flashRare(seed,el)}
 /* the name is stretched to fill its whole box, wide and tall, superflat style */
 function fitName(el){let f=el.querySelector(':scope>.fit');if(!f){f=document.createElement('span');f.className='fit';f.append(...el.childNodes);el.append(f)}
   f.style.transform='none';const cs=getComputedStyle(el),W=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),w=f.offsetWidth,h=f.offsetHeight;
