@@ -1997,7 +1997,7 @@ async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep
 window.__wall={
  signed:()=>!!ses,
  me:()=>ses?ses.id:null,
- async list(){const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall?select=id,user_id,display,recipe,reports&order=created_at.desc&limit=60',{headers:H(t)});if(!r.ok)throw new Error('The wall is not set up yet');return r.json()},
+ async list(){const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall?select=id,user_id,display,recipe,reports&order=created_at.desc&limit=60',{headers:H(t)});if(!r.ok){const m=await r.text();throw new Error('Wall error '+r.status+': '+m.slice(0,160))}return r.json()},
  async post(recipe){const t=await token();if(!t||!ses)throw new Error('Sign in to post');const r=await fetch(SB+'/rest/v1/wall',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,display:'fan '+ses.id.slice(0,4),recipe:recipe})});if(!r.ok)throw new Error('Could not post, try again');},
  async report(id){const r=await fetch(SB+'/rest/v1/rpc/report_wall',{method:'POST',headers:H(),body:JSON.stringify({wid:id})});if(!r.ok)throw new Error('Could not report, try again')},
  async remove(id){const t=await token();const r=await fetch(SB+'/rest/v1/wall?id=eq.'+id,{method:'DELETE',headers:{...H(t),'Prefer':'return=minimal'}});if(!r.ok)throw new Error('Could not remove, try again')}
