@@ -408,6 +408,7 @@ html.arclock #arcBtn{cursor:default;opacity:.92}
 .btns .back path{fill:none;stroke:#ff2d95;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .btns .back:disabled{opacity:.35;cursor:default}
 .btns .back~.go{flex:1 1 0!important}
+@media(max-width:480px){.btns .back~.go{flex:1 1 calc(100% - 72px)!important}}   /* on phones the back button and New spirit share one full row, so Backdrop, Archive, Save and the heart keep their places */
 /* free play: no prices anywhere */
 html.free .price,html.free .gocost,html.free .swnote{display:none!important}
 /* Capture is switched off for now: the button stays in the page but is hidden. Delete the next line to bring it back */
