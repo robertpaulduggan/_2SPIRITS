@@ -483,7 +483,10 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .vbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:var(--w)}
 .vbtns button{flex:none!important;min-height:52px;margin:0;font-size:16px;line-height:1.15;padding:6px 8px;white-space:normal}
 .vbtns .vfav,.vbtns .vren,.vbtns .vpost{grid-column:1/-1}
-.vpost{background:#fff;color:#ff2d95;border:3px solid #ff2d95;font:800 15px Arial,Helvetica,sans-serif;padding:10px;cursor:pointer}
+/* Post to the Wall: a skeuomorphic wood button, wood-grain like the Archive title, beveled and embossed */
+.vpost{background:repeating-linear-gradient(92deg,rgba(255,255,255,0) 0 6px,rgba(80,40,12,.2) 8px,rgba(255,255,255,0) 12px,rgba(80,40,12,.12) 19px,rgba(255,255,255,0) 23px),linear-gradient(180deg,#f0d3a0 0%,#c48a4f 22%,#8f5426 48%,#6b3a16 56%,#a86c38 78%,#e8c28e 100%);color:#fff4dc;border:2px solid #3a1d08;border-radius:4px;box-shadow:inset 0 2px 0 rgba(255,240,210,.85),inset 0 -3px 0 rgba(40,18,4,.7),0 4px 0 #3a1d08,0 6px 8px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,244,220,.7),0 -1px 0 rgba(40,18,4,.9),1px 2px 2px rgba(30,12,2,.55);font:900 16px Arial,Helvetica,sans-serif;letter-spacing:.3px;padding:11px 10px 10px;cursor:pointer;transition:transform .05s,box-shadow .05s}
+.vpost:active:not([disabled]){transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(40,18,4,.6),0 1px 0 #3a1d08}
+.vpost:disabled{opacity:.75;cursor:default}
 .vpost[hidden]{display:none}
 .wallopen{display:none;flex:1 1 100%;min-height:46px;align-items:center;justify-content:center;background:#fff;color:#ff2d95;border:3px solid #ff2d95;font:800 15px Arial,Helvetica,sans-serif;cursor:pointer}
 .arch.fav .bar #wallOpen{display:flex;order:3}
