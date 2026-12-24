@@ -89,6 +89,9 @@ main.lab>*{transition:opacity .9s ease}
 .bootin{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(78vw,520px);animation:bootin .5s ease both}
 .bootlm{display:block;width:100%;aspect-ratio:3556/647;background:#ff2d95;-webkit-mask:url(logo-plain.png) center/contain no-repeat;mask:url(logo-plain.png) center/contain no-repeat}
 .bootin img{width:40%;height:auto;display:block}
+/* loading screen byline: reads by @_VIRUS2020 while loading, then the letters scramble into _RVISU0202 */
+.bootby{position:relative;display:block;width:40%;aspect-ratio:915/150}
+.bootin .bootby img{position:absolute;display:block;max-width:none}
 .bootpc{font:400 12px Arial,Helvetica,sans-serif;color:#aaa;min-height:1em;letter-spacing:.04em}
 @keyframes bootin{from{opacity:0}to{opacity:1}}
 html.bootout .boot{opacity:0}
@@ -488,7 +491,7 @@ html.t5 .arch h2.ah .lmb{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(110,0,55,
 .lvlup.t5{background-image:linear-gradient(180deg,#ffc4e3,#ff2d95 50%,#d0106f 62%,#ffb0d8)}
 /* intro, option C: logo nearly edge to edge, byline at half its width, centered and tucked close */
 .bootin{width:min(90vw,820px)!important;gap:clamp(4px,1vw,10px)!important}
-.bootin img{width:52%!important}
+.bootin img:not(.bootby img){width:52%!important}.bootby{width:52%!important}
 /* after the title card: the header logo waits about half a second, then drops in from just above */
 header.top{transition:opacity .8s ease .55s,transform .9s cubic-bezier(.2,.85,.25,1) .55s}
 html.pre header.top{opacity:0;transform:translateY(-34px)}
@@ -735,7 +738,7 @@ html.idark:not(.fbp):not(.fbl):not(.fble) .purse .fmark{background:#fff} .fbc.fb
 <button data-k="7"><b>7</b><i>pqrs</i></button><button data-k="8"><b>8</b><i>tuv</i></button><button data-k="9"><b>9</b><i>wxyz</i></button>
 <button data-k="*"><b>*</b><i>Aa</i></button><button data-k="0"><b>0</b><i>space</i></button><button data-k="#"><b>#</b><i>reset</i></button>
 </div></div></div>
-<div class="boot" id="boot" aria-hidden="true"><div class="bootin"><span class="bootlm"></span><img src="byline.png" alt=""><span class="bootpc" id="bootpc"></span></div></div>
+<div class="boot" id="boot" aria-hidden="true"><div class="bootin"><span class="bootlm"></span><span class="bootby" id="bootby"><img src="byl/by.png" alt="" data-a="0.000%" data-b="0.000%" style="left:0.000%;top:0.000%;width:24.153%;height:100.000%"><img src="byl/r.png" alt="" data-a="39.454%" data-b="24.153%" style="left:39.454%;top:16.000%;width:8.743%;height:63.333%"><img src="byl/v.png" alt="" data-a="23.716%" data-b="31.148%" style="left:23.716%;top:16.000%;width:10.601%;height:63.333%"><img src="byl/i.png" alt="" data-a="34.973%" data-b="41.311%" style="left:34.973%;top:16.000%;width:3.825%;height:63.333%"><img src="byl/s.png" alt="" data-a="57.049%" data-b="45.027%" style="left:57.049%;top:15.333%;width:8.962%;height:65.333%"><img src="byl/u.png" alt="" data-a="47.760%" data-b="53.661%" style="left:47.760%;top:16.000%;width:9.945%;height:64.667%"><img src="byl/z1.png" alt="" data-a="73.552%" data-b="63.279%" style="left:73.552%;top:13.333%;width:8.634%;height:66.667%"><img src="byl/t1.png" alt="" data-a="65.355%" data-b="70.601%" style="left:65.355%;top:15.333%;width:8.743%;height:64.000%"><img src="byl/z2.png" alt="" data-a="89.290%" data-b="78.251%" style="left:89.290%;top:13.333%;width:9.071%;height:66.667%"><img src="byl/t2.png" alt="" data-a="81.311%" data-b="86.011%" style="left:81.311%;top:15.333%;width:8.852%;height:64.000%"></span><span class="bootpc" id="bootpc"></span></div></div>
 <main class="lab">
   <div class="work">
   <div class="doc">
@@ -1330,11 +1333,17 @@ function showQ(){const W=1000,c=ctx;c.save();c.setTransform(1,0,0,1,0,0);c.clear
   $('stage').setAttribute('aria-label','Click for your first spirit');cv.classList.remove('out');
   $('go').textContent=matchMedia('(pointer:coarse)').matches?'Tap for new spirit':'Click for new spirit';document.documentElement.classList.add('q0')}
 let revealed=false;
+/* the letters of VIRUS2020 hop over each other into _RVISU0202, then the page comes in */
+async function scrambleBy(wait){const L=[...document.querySelectorAll('#bootby img')].filter(i=>i.dataset.a!==i.dataset.b);if(!L.length)return;
+  if(calm()){L.forEach(i=>i.style.left=i.dataset.b);await wait(250);return}
+  const an=L.map((im,k)=>{const up=k%2?1:-1;const a=im.animate([{left:im.dataset.a,transform:'translateY(0) rotate(0)'},{offset:.45,transform:`translateY(${up*38}%) rotate(${up*-9}deg)`},{offset:.8,transform:`translateY(${up*-6}%) rotate(${up*2}deg)`},{left:im.dataset.b,transform:'translateY(0) rotate(0)'}],{duration:620,delay:k*45,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});return a.finished.then(()=>{im.style.left=im.dataset.b})});
+  await Promise.race([Promise.all(an),wait(1600)]);await wait(380)}
 async function reveal(){if(revealed)return;revealed=true;const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const imgs=['logo-plain.png','byline.png'].map(s=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=s}));
+  const imgs=['logo-plain.png',...[...document.querySelectorAll('#bootby img')].map(i=>i.src)].map(s=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=s}));
   await Promise.race([Promise.all([...imgs,document.fonts?document.fonts.ready:0,wait(260)]),wait(2500)]);
   /* the title card stays about a second, then fades away as the page fades in */
   const shown=performance.now()-bootT0;if(shown<1150)await wait(1150-shown);{const bp=$('bootpc');if(bp)bp.textContent=''}
+  await scrambleBy(wait);
   if(calm()){document.documentElement.classList.add('bootout');await wait(320);document.documentElement.classList.remove('pre');setTimeout(()=>$('boot').remove(),900);return}
   /* snap in: the polka-dot bands sweep over the title card, the page hard-cuts in underneath, then it flickers like a bad TV cut */
   const R=document.documentElement,B=document.body;
