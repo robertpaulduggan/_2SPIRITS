@@ -1990,7 +1990,7 @@ applyLayers();
 $('layBuy').onclick=()=>{if(layOwned())return;if(spendSpirits(75)){ls.set('2s-layersbought','1');applyLayers();renderLayers()}else{const b=$('layBuy');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}};
 /* rename: a normal text box, so a desktop keyboard works (phones bring up their own keyboard) */
 $('vmsg').before($('flip'));$('flip').removeAttribute('role');
-$('flip').innerHTML='<div class="rnbox"><h3>Rename your spirit</h3><p class="rnpre"><span>_v20_</span><input id="rnIn" maxlength="14" autocomplete="off" spellcheck="false" placeholder="a name"></p><p class="rnmsg" id="rnMsg"></p><div class="rnbtns"><button id="rnCancel" type="button">Cancel</button><button id="rnSave" type="button">Save name</button></div></div>';
+$('flip').innerHTML='<div class="rnbox"><h3>Rename your spirit</h3><p class="rnpre"><span>_v20_</span><input id="rnIn" maxlength="14" autocomplete="off" spellcheck="false" placeholder="???"></p><p class="rnmsg" id="rnMsg"></p><div class="rnbtns"><button id="rnCancel" type="button">Cancel</button><button id="rnSave" type="button">Save name</button></div></div>';
 const closeRename=()=>{$('flip').hidden=true};
 function saveRename(){if(!vch)return;const v=$('rnIn').value.trim().replace(/\s+/g,' ');if(v&&badName(v)){$('rnMsg').textContent="That name isn't allowed. Try another.";return}
   if(v)CNAMES[vch.seed]=v;else delete CNAMES[vch.seed];try{localStorage.setItem('2s-names',JSON.stringify(CNAMES))}catch(e){}
