@@ -1881,13 +1881,16 @@ async function capture(){const b=$('cap');b.disabled=true;msg('Taking the pictur
 $('cap').onclick=()=>{if(capOwned()){capture();return}
   if(spendSpirits(50)){ls.set('2s-capbought','1');document.documentElement.classList.add('capown');msg('Capture unlocked! Tap it to save a picture of the screen.');return}
   const b=$('cap'),have=ls.get('2s-purse')===null?purse:readPurse();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');msg('Capture opens for 50 spirits. You have '+have+'. Make '+(50-have)+' more!')};
+/* no curse words or obvious bad words in spirit names: checks the name with common spelling tricks (a5, $ for s, 0 for o and so on) and spaces or symbols removed */
+const BADWORDS=['fuck','shit','bitch','cunt','dick','pussy','cock','asshole','bastard','whore','slut','fag','nigg','retard','porn','penis','vagina','nazi','kike','chink','spic','wank','twat','bollock','dildo','boob','tits','shitty','motherf'];
+function badName(v){const t=String(v||'').toLowerCase().replace(/@/g,'a').replace(/\$/g,'s').replace(/[0-9]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b'})[c]||c).replace(/[^a-z]/g,'');return BADWORDS.some(w=>t.includes(w))}
 /* rename: multi-tap like an old flip phone. Same key quickly = next letter; a pause or a new key = next character */
 const FMAP={'1':'.,!?-1','2':'abc2','3':'def3','4':'ghi4','5':'jkl5','6':'mno6','7':'pqrs7','8':'tuv8','9':'wxyz9','0':' 0'};
 let fBuf='',fLast=null,fIdx=0,fT=0,fUp=true;const FMAX=14;
 function fShow(){$('fname').textContent=fBuf}
 function fKey(k){const now=performance.now();
   if(k==='cancel'){$('flip').hidden=true;return}
-  if(k==='ok'){const v=fBuf.trim();if(vch){if(v)CNAMES[vch.seed]=v;else delete CNAMES[vch.seed];try{localStorage.setItem('2s-names',JSON.stringify(CNAMES))}catch(e){}
+  if(k==='ok'){const v=fBuf.trim();if(v&&badName(v)){$('fhint').textContent="That name isn't allowed. Try another.";return}if(vch){if(v)CNAMES[vch.seed]=v;else delete CNAMES[vch.seed];try{localStorage.setItem('2s-names',JSON.stringify(CNAMES))}catch(e){}
       setName(vch.seed,$('vname'));if(cur&&cur.seed===vch.seed)setName(cur.seed);drawShelf()}$('flip').hidden=true;return}
   if(k==='del'){fBuf=fBuf.slice(0,-1);fLast=null;fShow();return}
   if(k==='#'){fBuf='';fLast=null;fShow();return}
