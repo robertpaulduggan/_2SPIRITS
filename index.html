@@ -400,6 +400,11 @@ html.arclock #arcBtn{cursor:default;opacity:.92}
 .btns .favb[aria-pressed=true]{background:#ff2d95}
 .btns .favb[aria-pressed=true] path{fill:#fff;stroke:#fff}
 .btns .favb.pop svg{animation:hpop .45s cubic-bezier(.2,1.8,.4,1)}
+.btns .back{flex:0 0 56px!important;min-width:56px;background:#fff;border-color:#ff2d95;color:#ff2d95;padding:0}
+.btns .back svg{width:26px;height:26px;overflow:visible}
+.btns .back path{fill:none;stroke:#ff2d95;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.btns .back:disabled{opacity:.35;cursor:default}
+.btns .back~.go{flex:1 1 0!important}
 /* free play: no prices anywhere */
 html.free .price,html.free .gocost,html.free .swnote{display:none!important}
 /* Capture is switched off for now: the button stays in the page but is hidden. Delete the next line to bring it back */
@@ -766,7 +771,7 @@ html.idark:not(.fbp):not(.fbl):not(.fble):not(.fbpe) .purse .fmark{background:#f
   </div>
   </div>
   <div class="btns">
-    <button class="go" id="go">+ New spirit</button>
+    <button class="back" id="back" aria-label="Back one spirit" title="Back one spirit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="go" id="go">+ New spirit</button>
     <span class="bdw" id="bdw"><button id="hbd">Backdrop</button><button class="bdx" id="hbdx" aria-label="Remove backdrop" title="Remove backdrop">X</button></span>
     <button id="arcBtn" aria-disabled="true"><svg class="lk" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="lkga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f2c94c"/><stop offset=".6" stop-color="#b8860b"/><stop offset="1" stop-color="#f5d77a"/></linearGradient></defs><path class="shk" d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="url(#lkga)" stroke-width="3"/><rect x="3" y="12" width="18" height="14" rx="2" fill="url(#lkga)" stroke="#8a6206" stroke-width="1"/><rect x="11" y="17" width="2" height="5" rx="1" fill="#7a5406"/></svg><span class="arct">Archive</span></button>
     <button id="save">Save PNG</button><button id="favBtn" class="favb" aria-pressed="false" aria-label="Save to favorites" title="Favorite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.2 0 3.9 1.3 5.4 3.2 1.5-1.9 3.2-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
@@ -1116,7 +1121,7 @@ function palette(ch){render(pcx,160,ch,true);const d=pcx.getImageData(0,0,160,16
 function nameColors(ch){if(!ch.pal){const[p1,p2,p3]=palette(ch),pick=rng(ch.seed^0x51ed)()*3|0;ch.pal=[p1,p2,['#000','#fff',p3][pick]]}return ch.pal}
 function tintName(ch,n=$('name')){const[p1,p2,bc]=nameColors(ch);n.style.background=p1;n.style.color=p2;n.style.borderColor=bc}
 let fadeT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)');
-function show(ch,fade){cur=ch;
+function show(ch,fade){cur=ch;syncBack();
   /* load the new backdrop while the old spirit fades out, so spirit and backdrop fade in together */
   const need=[];if(hBD&&ch.bdi!=null&&hBD.i!==ch.bdi)need.push(bdFor(ch.bdi,ch).then(b=>{if(cur===ch&&hBD)hBD=b}));
   if(ch.nohead&&!ch.flat&&!ch._bd&&!ch.bdoff)need.push(bdFor(bdIndexOf(ch),ch).then(b=>{ch._bd=b}));
@@ -1203,6 +1208,8 @@ function nudgeBd(){if(triedBd||document.querySelector('.bdnudge')||!$('arch').hi
 let made=(()=>{let m=0;try{m=+(localStorage.getItem('2s-made')||0)||0;if(!m)m=+(localStorage.getItem('2s-purse')||0)||0;m=Math.max(m,+(localStorage.getItem('2s-lgbest')||0)||0)}catch(e){}return m})(),nextParade=12;   /* made = every spirit ever made on this account (synced as the highest value, so logo unlocks never drop) */   /* parade at 12, then again only every 75–100 spirits, for people really using it */
 function next(){if(!KIT.heads.length)return;const ch=fresh();made++;try{localStorage.setItem('2s-made',made)}catch(e){}addSpirits(1);levelUp();mine.push(ch);if(mine.length>50)mine.shift();if(qShown){qShown=false;firstIn=true}swarmGate();if(made===dykAt)setTimeout(dyk,1200);if(made===5&&!triedBd)setTimeout(nudgeBd,700);$('go').textContent='+ New spirit';{const r=document.documentElement;if(r.classList.contains('q0')){r.classList.remove('q0');r.classList.add('q1');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.remove('q1')))}}if(made===nextParade){nextParade+=75+Math.floor(Math.random()*26);setTimeout(parade,900)}if(hBD){ch.bdi=randBd(hBD.i);checkBdSecret(ch.bdi)}hist.push({ch,...thumbsOf(ch)});if(hist.length>49)hist.shift();   /* the Archive keeps the last 49, enough for a 7x7 grid */pos=hist.length-1;renderHist();show(ch,true);$('hint').textContent=''}
 $('go').onclick=next;
+$('back').onclick=()=>{if(pos<=0||!hist[pos-1])return;pos--;show(hist[pos].ch,true);syncHeart()};
+function syncBack(){const b=$('back');if(b)b.disabled=pos<=0}
 /* touch screens: a tap makes a new spirit; a swipe spins the square like a record instead */
 let spin=null,swiped=false,spinAnim=null;
 const stg=$('stage'),sheen=document.createElement('div');sheen.className='sheen';stg.append(sheen);
