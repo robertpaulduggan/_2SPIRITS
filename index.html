@@ -324,9 +324,10 @@ html.arclock #arcBtn{cursor:default;opacity:.92}
 /* account: a plain link under the page and a small sign-in sheet, all in Helvetica */
 .acct{text-align:center;margin:18px 0 4px}
 .acct button{background:none;border:0;padding:6px;font:700 15px/1.2 Helvetica,Arial,sans-serif;color:#000;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.support{margin:22px auto 8px;max-width:var(--w);text-align:center;border:3px solid #ff2d95;background:#fff;padding:14px 12px}
-.support h3{margin:0 0 8px;font:800 16px Arial,Helvetica,sans-serif;color:#ff2d95;letter-spacing:.04em}
-.support a{display:inline-block;min-height:44px;line-height:44px;padding:0 22px;background:#ff2d95;color:#fff;font:800 16px Arial,Helvetica,sans-serif;text-decoration:none;border:3px solid #ff2d95}
+.support{margin:18px auto 8px;width:50%;min-width:190px;text-align:center;border:2px solid #ff2d95;background:#fff;padding:8px 6px}
+.support a{display:block;text-decoration:none;color:inherit}
+.supp-h{display:block;font:800 9px Arial,Helvetica,sans-serif;color:#ff2d95;letter-spacing:.06em}
+.supp-c{display:block;margin-top:2px;font:400 15px 'Brush Script MT','Snell Roundhand',cursive;color:#d0106f}
 .acsheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px}
 .acsheet[hidden]{display:none}
 .acbox{position:relative;background:#fff;border:3px solid #000;width:min(360px,100%);padding:22px 20px 18px;font-family:Helvetica,Arial,sans-serif;color:#000}
@@ -790,7 +791,7 @@ html.idark:not(.fbp):not(.fbl):not(.fble):not(.fbpe) .purse .fmark{background:#f
   <section class="shelf" id="shelf" aria-label="Favorite spirits"><h3>♡ Favorite spirits<button class="favopen" id="favOpen" hidden>Open favorites →</button></h3><div class="row" id="shelfRow"></div><p class="shint" id="shint">Tap the ♡ on a spirit to keep it here.</p><div class="curtain" id="curtain" aria-label="Locked. Save a PNG to open your favorites"><div class="cv"></div><div class="cl"></div><div class="cr"></div><span class="clab">♡ Save a PNG to open</span></div></section>
   <p class="acct"><button id="acctBtn">Sign in to save your spirits</button></p>
   <footer class="by"><img src="byline.png" alt="by @_RVISU0202"></footer>
-  <section class="support" aria-label="Support 2SPIRITS"><h3>SUPPORT_2SPIRITS</h3><a href="https://venmo.com/u/@robin-virus" target="_blank" rel="noopener">Support on Venmo</a></section>
+  <section class="support" aria-label="Support 2SPIRITS"><a href="https://venmo.com/u/@robin-virus" target="_blank" rel="noopener"><span class="supp-h">SUPPORT_2SPIRITS</span><span class="supp-c">your donation means 2 much</span></a></section>
   <p class="msg" id="msg"></p>
 </main>
 <div class="acsheet" id="acSheet" hidden role="dialog" aria-label="Account"><div class="acbox">
