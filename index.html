@@ -973,11 +973,11 @@ function render(c,W,ch,clear,rec){
       L.push({k:'eyes',name:mix?'Eyes, mismatched':'Eyes',img:a,img2:b});const ecap=hw*(mac?.58:ch.v>=6?.34:.4),wa0=Math.min(ecap,EW(a,es)),wb0=Math.min(ecap,EW(b,es)),wm=(wa0+wb0)/2,wa=wa0*.35+wm*.65,wb=wb0*.35+wm*.65,   /* mismatched eyes come out close to the same size so the face reads balanced */
       g2=Math.min(hw*(mac?.42:.32),Math.max(gap,(wa+wb)/4+Bz*.03));const dfa=DF?Math.max(wa,hw*(ch.v>=9?.36:.27)):wa,dfb=DF?Math.max(wb,hw*(ch.v>=9?.36:.27)):wb,xa=DF?W/2-hw*.176:W/2-g2,xb=DF?W/2+hw*.206:W/2+g2;/* the same single eye on both sides: mirror the right one, only about 1 in 20 keep both facing the same way */
       const fb=a===b&&E1.kind!=='lr'&&E1.kind!=='pair'&&q()>=.05;
-      dp('eyes',a,xa,eyY,dfa,0,false);const eyB=eyY-(ch.v>=10?dfb*.12:0);dp('eyes',b,xb,eyB,dfb,0,fb);
+      dp('eyes',a,xa,eyY,dfa,0,false);dp('eyes',b,xb,eyY,dfb,0,fb);
       /* plain round eyes: about 4 in 10 times, a smaller round eye (an orb or a speaker) sits inside each one */
       {const iris=KIT.eyes.filter(e=>/orb|speaker/i.test(e.name||'')&&e.kind!=='pair').map(e=>e.img);
        if(ch.v>=5&&iris.length&&!iris.includes(a)&&!iris.includes(b)&&isSocket(a)&&isSocket(b)&&q()<.4){const ir=iris[Math.floor(q()*iris.length)],k=.5+q()*.15;
-         L.push({k:'eyes',name:'Inner eyes',img:ir});dp('eyes',ir,xa,eyY+dfa*.03,dfa*k,0,false);dp('eyes',ir,xb,eyB+dfb*.03,dfb*k,0,true)}}}}
+         L.push({k:'eyes',name:'Inner eyes',img:ir});dp('eyes',ir,xa,eyY+dfa*.03,dfa*k,0,false);dp('eyes',ir,xb,eyY+dfb*.03,dfb*k,0,true)}}}}
   else if(E1){if(E1.kind==='pair'){L.push({k:'eyes',name:'Eyes',img:E1.img});dp('eyes',E1.img,W/2,eyY,span*.9*j(.08),0,false)}
     else{const halves=KIT.eyes.filter(e=>e.kind!=='pair'&&e!==E1);let E2=E1;if(halves.length&&r()<o.mismatch)E2=halves[ch.eyes2%halves.length];
       const R=E2.kind==='lr'?E2.img2:E2.img;L.push({k:'eyes',name:E2===E1?'Eyes':'Eyes, mismatched',img:E1.img,img2:R});
