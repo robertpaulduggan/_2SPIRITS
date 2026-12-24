@@ -965,7 +965,8 @@ function render(c,W,ch,clear,rec){
   c.save();if(mac){const f=mProbe?[.4,.5,.5]:macroFit(ch);c.translate(W/2,W/2);c.scale(f[0],f[0]);c.translate(-f[1]*W,-f[2]*W)}
   const E=/music note/.test(Hd.name||'')||(/moon/i.test(Hd.name||'')&&(ch.seed>>>11)%20!==0)?null:get('ears');   /* moons: ears only about 1 in 20 */   /* no ears or horns on music notes */
   /* plain round or oval heads with no ears: two small copies of the head itself sit behind it on the left and right, like ears */
-  if(!E&&ch.v>=8&&!ch.nohead&&!ch.flat&&ch.eyehead==null&&!/speaker|chain|mirror|bear|wreath|orb|aura|cap face/i.test(Hd.name||'')&&isPlainRound(head)){const ey=hy+hh*.5,[ex,ew]=fitEars(W,hw,hw*.46,hw*.3);L.push({k:'ears',name:'Ears (head copies)',img:head});dp('ears',head,W/2-ex,ey,ew,0,false);dp('ears',head,W/2+ex,ey,ew,0,true)}
+  const plainFew=ch.v>=18&&/^bevel |hot pink|blue circle/.test(Hd.name||'')&&on.size-1<=4&&rng(ch.seed^0x7e1a5)()<.9;   /* v18: a plain head with only 3-4 face parts gets ears about 9 times in 10 */
+  if(!E&&ch.v>=8&&!ch.nohead&&!ch.flat&&ch.eyehead==null&&!/speaker|chain|mirror|bear|wreath|orb|aura|cap face/i.test(Hd.name||'')&&(plainFew||isPlainRound(head))){const ey=hy+hh*.5,[ex,ew]=fitEars(W,hw,hw*.46,hw*.3);L.push({k:'ears',name:'Ears (head copies)',img:head});dp('ears',head,W/2-ex,ey,ew,0,false);dp('ears',head,W/2+ex,ey,ew,0,true)}
   if(E){L.push({k:'ears',name:'Ears',img:E.img});
     if(E.kind==='pair')dp('ears',E.img,W/2,hy+hh*(.47+jp(.04)),Math.min(W*.97,hw*.98*j(.1)),0,false);
     else{const sock=/sock/i.test(E.name||'')   /* knee high sock ears: half size, tucked further behind the head */,thin=/neon|sketch/i.test(E.name||'')   /* the tall neon and sketch ears: any size from about a third to two thirds of the old size, never full size */,ew=hw*o.earSize*j(.15)*(sock?.5:thin?.35+((ch.seed>>>7)%100)/100*.3:1),ey=hy+hh*(o.earY+jp(.05)),t=o.earTilt+jp(.06),[ex0,ewf]=fitEars(W,hw,hw*(o.earX+jp(.03))*(sock?.8:1),ew),ex=ch.v>=13&&/sun|star|burst/i.test(Hd.name||'')?Math.min(ex0,hw*.3):ex0;   /* v13: on spiky sun-type heads the ears tuck in behind the round disc, not out on the points */
@@ -1054,7 +1055,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:17};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:18};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
@@ -1070,6 +1071,8 @@ function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:17};{const fc=docume
   {const n=KIT.heads.length,tag=i=>/music note/.test(KIT.heads[i%n].name)?'note':/^bevel /.test(KIT.heads[i%n].name)?'bevel':/pink bear/.test(KIT.heads[i%n].name)?'bear':'',grp=g=>KIT.heads.map((h,i)=>tag(i)===g?i:-1).filter(i=>i>=0);
    if(tag(ch.heads)){const rest=KIT.heads.map((h,i)=>i).filter(i=>!tag(i));ch.heads=rest[rnd(rest.length)]}
    const B=grp('bevel'),Nt=grp('note'),x=Math.random();if(B.length&&x<1/1500){let k=B[rnd(B.length)];if(/square/.test(KIT.heads[k].name))k=B[rnd(B.length)];ch.heads=k}else if(Nt.length&&x<1/1500+1/60)ch.heads=Nt[rnd(Nt.length)];else{const Br=grp('bear');if(Br.length&&x<1/1500+1/60+1/40)ch.heads=Br[rnd(Br.length)]}}   /* rare pink bears: about 1 in 40 */
+  /* v18: the plain bevel, hot pink and blue circles are very rare now: a new spirit keeps one only about 1 time in 10 */
+  {const n=KIT.heads.length,plain=i=>/^bevel |hot pink|blue circle/.test(KIT.heads[i%n].name);if(plain(ch.heads)&&Math.random()>.1){const rest=KIT.heads.map((h,i)=>i).filter(i=>!/^bevel |hot pink|blue circle|music note|pink bear/.test(KIT.heads[i].name));if(rest.length)ch.heads=rest[rnd(rest.length)]}}
   /* eye-as-head spirits are retired for new spirits: Paul found they don't read as spirits (old ones in the Archive keep theirs) */
   /* about 1 in 50: a flat colour square for a head */
   if(Math.random()<.001){const hs=[0,47,94,141,188,235,282,329,24,165,258,305];ch.nohead=1;ch.flat=`hsl(${hs[rnd(hs.length)]},${40+rnd(14)}%,${40+rnd(12)}%)`}
