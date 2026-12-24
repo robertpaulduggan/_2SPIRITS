@@ -489,6 +489,14 @@ html:not(.capown) #cap .capp{display:inline-flex}
 .arch.fav .bar #wallOpen{display:flex;order:3}
 .wallv{position:fixed;inset:0;z-index:36;background:#fff repeating-conic-gradient(#ffc2e0 0 25%,#fff 0 50%) 0 0/42px 42px;overflow:auto;padding:16px;font-family:Arial,Helvetica,sans-serif}
 .wallv[hidden]{display:none}
+.unv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Arial,Helvetica,sans-serif}
+.unv[hidden]{display:none}
+.unbox{background:#fff;border:3px solid #ff2d95;box-shadow:5px 5px 0 #ff2d95;padding:18px;width:min(92vw,380px)}
+.unbox h2{margin:0 0 6px;color:#ff2d95;font:900 22px Arial,Helvetica,sans-serif}
+.unbox p{margin:6px 0;font:700 14px Arial,Helvetica,sans-serif;color:#555}
+.unbox #unMsg{color:#d0106f;min-height:1em}
+.unbox input{width:100%;box-sizing:border-box;font:700 18px Arial,Helvetica,sans-serif;padding:10px;border:3px solid #000;margin-top:6px}
+.unbox .unsave{width:100%;margin-top:10px;padding:12px;font:800 16px Arial,Helvetica,sans-serif;cursor:pointer;border:3px solid #ff2d95;background:#ff2d95;color:#fff}
 .wallbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .wallbar h2{margin:0;color:#ff2d95;font:900 26px Arial,Helvetica,sans-serif}
 .wallbar button{background:#fff;color:#ff2d95;border:3px solid #ff2d95;font:800 15px Arial,Helvetica,sans-serif;padding:8px 14px;cursor:pointer}
@@ -840,6 +848,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
   <p class="msg" id="msg"></p>
 </main>
 <section class="wallv" id="wallV" hidden aria-label="Public wall"><div class="wallbar"><h2>Public wall</h2><button id="wallClose">Close</button></div><p class="wallmsg" id="wallMsg"></p><div class="wallgrid" id="wallGrid"></div></section>
+<section class="unv" id="unV" hidden aria-label="Pick a username"><div class="unbox"><h2>Pick your username</h2><p>Other players see this on the Public wall.</p><input id="unIn" maxlength="16" autocomplete="off" placeholder="like_this"><p id="unMsg"></p><button id="unSave" class="unsave">Save username</button></div></section>
 <div class="acsheet" id="acSheet" hidden role="dialog" aria-label="Account"><div class="acbox">
   <div id="acIn"><h3 style="margin-bottom:16px;white-space:nowrap" aria-label="Save your spirits"><span style="margin-right:0px">S</span><span style="margin-right:9px">a</span><span style="margin-right:-1px">v</span><span style="margin-right:4px">e</span><span style="margin-right:14px">&nbsp;</span><span style="margin-right:1px">y</span><span style="margin-right:-2px">o</span><span style="margin-right:7px">u</span><span style="margin-right:3px">r</span><span style="margin-right:16px">&nbsp;</span><span style="margin-right:-1px">s</span><span style="margin-right:5px">p</span><span style="margin-right:11px">i</span><span style="margin-right:0px">r</span><span style="margin-right:2px">i</span><span style="margin-right:8px">t</span><span style="margin-right:-2px">s</span><span style="margin-right:6px">…</span></h3>
   <label>Email<input id="acEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></label>
@@ -1930,7 +1939,7 @@ function openWall(){$('wallV').hidden=false;const g=$('wallGrid');g.textContent=
       const mine=window.__wall.me()===row.user_id,b=document.createElement('button');b.textContent=mine?'Remove':'Report';
       b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);g.append(c)})})
   .catch(e=>{g.textContent='';$('wallMsg').textContent=e.message})}
-$('wallOpen').onclick=openWall;$('wallClose').onclick=()=>{$('wallV').hidden=true};
+$('wallOpen').onclick=openWall;window.__badName=badName;$('wallClose').onclick=()=>{$('wallV').hidden=true};
 $('vPost').onclick=()=>{if(!vch)return;const b=$('vPost');b.textContent='Posting…';
   window.__wall.post(Object.assign(chData(vch),{cname:CNAMES[vch.seed]||null})).then(()=>{b.textContent='Posted to the Wall ✓'}).catch(e=>{b.textContent=e.message})};
 }
@@ -1990,18 +1999,29 @@ async function doAuth(make){const em=$a('acEmail').value.trim(),pw=$a('acPw').va
   m.textContent=make?'Making your account…':'Signing in…';$a('acSignIn').disabled=$a('acMake').disabled=true;
   try{const j=make?await auth('signup',{email:em,password:pw}):await auth('token?grant_type=password',{email:em,password:pw});const s=toSes(j);if(make)lsSet('2s-fb-fbwh','1');   /* making an account unlocks the white fairy boy, even before the email is confirmed */
     if(!s){m.textContent='Check your email to confirm your account, then sign in here.';return}
-    s.email=s.email||em;keep(s);$a('acPw').value='';m.textContent='';closeSheet();try{sessionStorage.removeItem('2s-synced')}catch(e){}await syncIn()}
+    s.email=s.email||em;keep(s);$a('acPw').value='';m.textContent='';closeSheet();try{sessionStorage.removeItem('2s-synced')}catch(e){}await syncIn();checkUname()}
   catch(e){m.textContent=/invalid login/i.test(e.message)?'Wrong email or password.':/already registered|already exists/i.test(e.message)?'That email already has an account. Tap Sign in.':e.message}
   finally{$a('acSignIn').disabled=$a('acMake').disabled=false}}
 async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep(null);cloudReady=false;lastPush='';if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:H(t)}).catch(()=>{});closeSheet()}
 window.__wall={
  signed:()=>!!ses,
  me:()=>ses?ses.id:null,
- async list(){const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall?select=id,user_id,display,recipe,reports&order=created_at.desc&limit=60',{headers:H(t)});if(!r.ok){const m=await r.text();throw new Error('Wall error '+r.status+': '+m.slice(0,160))}return r.json()},
+ async list(){const t=ses?await token():null;const r=await fetch(SB+'/rest/v1/wall?select=id,user_id,display,recipe,reports&order=created_at.desc&limit=60',{headers:H(t)});if(!r.ok){const m=await r.text();throw new Error('Wall error '+r.status+': '+m.slice(0,160))}const rows=await r.json();const ids=[...new Set(rows.map(x=>x.user_id))];const map={};if(ids.length){const p=await fetch(SB+'/rest/v1/profiles?select=user_id,username&user_id=in.('+ids.join(',')+')',{headers:H(t)});if(p.ok)(await p.json()).forEach(x=>{map[x.user_id]=x.username})}rows.forEach(x=>{if(map[x.user_id])x.display='@'+map[x.user_id]});return rows},
  async post(recipe){const t=await token();if(!t||!ses)throw new Error('Sign in to post');const r=await fetch(SB+'/rest/v1/wall',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,display:'fan '+ses.id.slice(0,4),recipe:recipe})});if(!r.ok)throw new Error('Could not post, try again');},
  async report(id){const r=await fetch(SB+'/rest/v1/rpc/report_wall',{method:'POST',headers:H(),body:JSON.stringify({wid:id})});if(!r.ok)throw new Error('Could not report, try again')},
  async remove(id){const t=await token();const r=await fetch(SB+'/rest/v1/wall?id=eq.'+id,{method:'DELETE',headers:{...H(t),'Prefer':'return=minimal'}});if(!r.ok)throw new Error('Could not remove, try again')}
 };
+window.__uname={
+ async mine(){const t=await token();if(!t||!ses)return null;const r=await fetch(SB+'/rest/v1/profiles?select=username&user_id=eq.'+ses.id,{headers:H(t)});if(!r.ok)throw new Error('profiles not set up');const a=await r.json();return a[0]?a[0].username:null},
+ async set(name){const t=await token();if(!t||!ses)throw new Error('Sign in first');const r=await fetch(SB+'/rest/v1/profiles',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,username:name})});if(r.status===409)throw new Error('That username is taken, try another');if(!r.ok)throw new Error('Could not save ('+r.status+')')}
+};
+function openUname(){$a('unV').hidden=false;$a('unMsg').textContent='';setTimeout(()=>$a('unIn').focus(),50)}
+async function checkUname(){if(!ses)return;let u;try{u=await window.__uname.mine()}catch(e){return}if(!u)openUname()}
+async function saveUname(){const v=$a('unIn').value.trim().toLowerCase(),m=$a('unMsg');
+  if(!/^[a-z0-9_]{3,16}$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores.';return}
+  if(window.__badName&&window.__badName(v)){m.textContent="That username isn't allowed.";return}
+  m.textContent='Saving…';try{await window.__uname.set(v);$a('unV').hidden=true}catch(e){m.textContent=e.message}}
+$a('unSave').onclick=saveUname;$a('unIn').addEventListener('keydown',e=>{if(e.key==='Enter')saveUname()});
 window.__openAcct=openSheet;$a('acctBtn').onclick=openSheet;$a('acClose').onclick=closeSheet;$a('acSignIn').onclick=()=>doAuth(false);$a('acMake').onclick=()=>doAuth(true);$a('acSignOut').onclick=signOut;
 $a('acPw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth(false)});
 $a('acSheet').addEventListener('click',e=>{if(e.target.id==='acSheet')closeSheet()});
@@ -2009,7 +2029,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$a('acSheet').hidd
 paintBtn();
 setInterval(()=>{push().catch(()=>{})},5000);
 addEventListener('pagehide',()=>{push().catch(()=>{})});document.addEventListener('visibilitychange',()=>{if(document.hidden)push().catch(()=>{})});
-if(ses){lsSet('2s-fb-fbwh','1');syncIn()}
+if(ses){lsSet('2s-fb-fbwh','1');syncIn();setTimeout(checkUname,1500)}
 })();
 </script>
 <!-- visit counter (GoatCounter, no personal data): stats at https://2spirits.goatcounter.com -->
