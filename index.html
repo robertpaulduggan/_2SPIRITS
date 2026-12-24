@@ -928,7 +928,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
   <p class="msg" id="msg"></p>
 </main>
 <section class="wallv" id="wallV" hidden aria-label="Public wall"><div class="wallbar"><h2><span class="lmb"><span class="lm" role="img" aria-label="_2SPIRITS"></span></span><span class="wallword">Public wall</span></h2><button id="wallClose" aria-label="Back">&larr; Back</button></div><p class="wallmsg" id="wallMsg"></p><div class="wallgrid" id="wallGrid"></div></section>
-<section class="unv" id="unV" hidden aria-label="Pick a username"><div class="unbox"><h2>Pick your username</h2><p>Other players see this on the Public wall.</p><input id="unIn" maxlength="16" autocomplete="off" placeholder="like_this"><p id="unMsg"></p><button id="unSave" class="unsave">Save username</button></div></section>
+<section class="unv" id="unV" hidden aria-label="Pick a username"><div class="unbox"><h2>Pick your username</h2><p>Other players see this on the Public wall.</p><input id="unIn" maxlength="16" autocomplete="off" placeholder="like_this"><p id="unMsg"></p><button id="unSave" class="unsave">Save username</button><button id="unLater" class="unsave" type="button">Later</button></div></section>
 <div class="acsheet" id="acSheet" hidden role="dialog" aria-label="Account"><div class="acbox">
   <div id="acIn"><h3 style="margin-bottom:16px;white-space:nowrap" aria-label="Save your spirits"><span style="margin-right:0px">S</span><span style="margin-right:9px">a</span><span style="margin-right:-1px">v</span><span style="margin-right:4px">e</span><span style="margin-right:14px">&nbsp;</span><span style="margin-right:1px">y</span><span style="margin-right:-2px">o</span><span style="margin-right:7px">u</span><span style="margin-right:3px">r</span><span style="margin-right:16px">&nbsp;</span><span style="margin-right:-1px">s</span><span style="margin-right:5px">p</span><span style="margin-right:11px">i</span><span style="margin-right:0px">r</span><span style="margin-right:2px">i</span><span style="margin-right:8px">t</span><span style="margin-right:-2px">s</span><span style="margin-right:6px">…</span></h3>
   <label>Email<input id="acEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></label>
@@ -2053,7 +2053,7 @@ function openWall(){$('wallV').hidden=false;checkWoodIface();const g=$('wallGrid
 $('wallOpen').onclick=openWall;window.__badName=badName;
 function syncWallMain(){const b=$('wallMain');if(!b||!window.__wall)return;const on=!!window.__wall.signed();b.classList.toggle('locked',!on);b.textContent=on?'Public wall':'🔒 Public wall';b.onclick=()=>{if(on)openWall();else if(window.__openAcct)window.__openAcct()}}
 window.__syncWall=syncWallMain;setTimeout(syncWallMain,600);$('wallClose').onclick=()=>{$('wallV').hidden=true};
-$('vPost').onclick=()=>{if(!vch)return;const b=$('vPost');b.textContent='Posting…';
+$('vPost').onclick=()=>{if(!vch)return;if(!window.__myName&&window.__openUname){window.__openUname();return}const b=$('vPost');b.textContent='Posting…';
   window.__wall.post(Object.assign(chData(vch),{cname:CNAMES[vch.seed]||null})).then(()=>{b.textContent='Posted to the Wall ✓';unlockSecret('wallpost','twood');checkWoodIface()}).catch(e=>{b.textContent=e.message})};
 }
 
@@ -2133,7 +2133,9 @@ window.__uname={
  async set(name){const t=await token();if(!ses)throw new Error('Sign in first');if(!t)throw new Error('Your sign-in expired. Sign in again, then pick your username');const r=await fetch(SB+'/rest/v1/profiles',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({user_id:ses.id,username:name})});if(r.status===409)throw new Error('That username is taken, try another');if(!r.ok)throw new Error('Could not save ('+r.status+')')}
 };
 function openUname(){$a('unV').hidden=false;$a('unMsg').textContent='';setTimeout(()=>$a('unIn').focus(),50)}
-async function checkUname(){if(window.__syncWall)window.__syncWall();if(!ses)return;let u;try{u=await window.__uname.mine()}catch(e){return}window.__myName=u||null;if(!u)openUname()}
+async function checkUname(){if(window.__syncWall)window.__syncWall();if(!ses)return;let u;try{u=await window.__uname.mine()}catch(e){return}window.__myName=u||null;if(!u&&!lsGet('2s-unlater'))openUname()}
+$a('unLater').onclick=()=>{$a('unV').hidden=true;lsSet('2s-unlater','1')};
+window.__openUname=()=>{lsSet('2s-unlater','');openUname()};
 async function saveUname(){const v=$a('unIn').value.trim().toLowerCase(),m=$a('unMsg');
   if(!/^[a-z0-9](?:[a-z0-9_]{1,14}[a-z0-9])?$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores. No underscore at the start or end.';return}
   const core=v.replace(/_/g,'');
