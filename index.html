@@ -1353,7 +1353,7 @@ fitStroke();new ResizeObserver(fitStroke).observe(document.querySelector('.top')
 renderHist();
 (async()=>{try{const m=await(await fetch('parts/manifest.json')).json();try{m.push(...await(await fetch('parts/extra.json')).json())}catch(e){}try{m.push(...await(await fetch('parts/extra2.json')).json())}catch(e){}const raw={heads:[],ears:[],brows:[],eyes:[],noses:[],mouths:[],blush:[],horns:[]};let done=0;
   await Promise.all(m.map(async it=>{try{const img=capC(trim(await toCanvas(await(await fetch(it.file)).blob())),it.slot==='heads'?760:520);raw[it.slot].push({id:it.file.startsWith('data:')?'x:'+it.slot+':'+it.name:it.file,name:it.name,img})}catch(e){}
-    $('hint').textContent=`Loading your parts… ${++done} of ${m.length}`;const bp=$('bootpc');if(bp)bp.textContent=performance.now()-bootT0>1200&&done<m.length?`${Math.round(done/m.length*100)}%`:''}));   /* the intro screen may already be gone on a slow load */
+    $('hint').textContent=`Loading your parts… ${Math.round(++done/m.length*100)}%`;const bp=$('bootpc');if(bp)bp.textContent=performance.now()-bootT0>1200&&done<m.length?`${Math.round(done/m.length*100)}%`:''}));   /* the intro screen may already be gone on a slow load */
   for(const k in raw){raw[k].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));KIT[k]=['eyes','brows','ears','blush'].includes(k)?group(raw[k]):raw[k]}
   $('hint').textContent='';showQ();reveal()}
   catch(e){$('hint').textContent='Your parts could not load. Try reloading the page.';reveal()}})();
