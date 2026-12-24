@@ -1498,9 +1498,7 @@ function wmark(k){const imgs=[...document.querySelectorAll('#bootby img')].filte
   for(const im of imgs){const l=parseFloat(im.dataset.a)/100,t=parseFloat(im.style.top)/100,w=parseFloat(im.style.width)/100,h=parseFloat(im.style.height)/100;b.drawImage(im,l*bw,t*bh,w*bw,h*bh)}
   const wh=document.createElement('canvas');wh.width=bw;wh.height=bh;const wc=wh.getContext('2d');wc.drawImage(byl,0,0);wc.globalCompositeOperation='source-in';wc.fillStyle='#fff';wc.fillRect(0,0,bw,bh);   /* the same byline, all white */
   x.save();
-  const R=Math.max(4,bw*.03);
-  for(let a=0;a<16;a++)x.drawImage(wh,ox+Math.cos(a*Math.PI/8)*R,oy+Math.sin(a*Math.PI/8)*R);   /* solid white outline */
-  x.shadowColor='rgba(255,255,255,1)';x.shadowBlur=bw*.12;x.shadowOffsetX=0;x.shadowOffsetY=0;for(let n=0;n<3;n++)x.drawImage(wh,ox,oy);   /* strong soft white glow */
+  x.shadowColor='rgba(255,255,255,1)';x.shadowBlur=bw*.22;x.shadowOffsetX=0;x.shadowOffsetY=0;for(let n=0;n<5;n++)x.drawImage(wh,ox,oy);   /* soft outer white glow, stacked so it reads strongly */
   x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;x.drawImage(byl,ox,oy);
   x.restore()}
 $('save').onclick=async()=>{if(!cur)return;const k=mkC(2000,2000);{const ob=BD;BD=hBD;try{render(k.getContext('2d'),2000,cur)}finally{BD=ob}}if(hBD&&!ownerPlay())wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
