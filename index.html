@@ -710,6 +710,10 @@ html.fble .purse .fmark{background:linear-gradient(180deg,#f0ffd0 0%,#c4ff6a 22%
 html.fble .purse .fmw{filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.9)) drop-shadow(1px 1.5px 0 rgba(30,75,0,.6));transform:translateZ(0)}
 html.fble .purse.up .fmark{animation:none}
 html.fble .purse.up .fmw{animation:purse .4s cubic-bezier(.2,.8,.3,1.3)}
+html.fbskye .purse .fmark{background:linear-gradient(180deg,#f2fbff 0%,#a8e4fa 22%,#4fb6e6 48%,#1f7fb8 58%,#7fcdf0 78%,#d9f3ff 100%)}
+html.fbskye .purse .fmw{filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.9)) drop-shadow(1px 1.5px 0 rgba(10,60,100,.6));transform:translateZ(0)}
+html.fbskye .purse.up .fmark{animation:none}
+html.fbskye .purse.up .fmw{animation:purse .4s cubic-bezier(.2,.8,.3,1.3)}
 html.fbpe .purse .fmark{background:linear-gradient(180deg,#ffe3f3 0%,#ff8fcb 22%,#ff2d95 48%,#b8005f 58%,#ff5cae 78%,#ffd2ea 100%)}
 html.fbpe .purse .fmw{filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.9)) drop-shadow(1px 1.5px 0 rgba(120,0,50,.6));transform:translateZ(0)}
 html.fbpe .purse.up .fmark{animation:none}
@@ -846,7 +850,7 @@ html.ichk .stage{background:#fff repeating-conic-gradient(#cdcdcd 0 25%,#fff 0 5
 html.ipink:not(.t1):not(.t2):not(.t3):not(.t4):not(.t5):not(.tck):not(.tbk):not(.tbg):not(.tbf):not(.tbm):not(.tpf):not(.tpm) .top-lm{background:#fff!important}html.ipink.fbp .purse .fmark{background:#fff}html.ipink .btns .go{background:#fff;color:#ff2d95;border-color:#fff}html.ipink .btns button:not(.go){border-color:#fff}.ifc .ifsw.ichk,html.ichk,html.ichk body{background:#fff repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/24px 24px}
 html.idark,html.idark body{background:#000}html.idark main.lab,html.idark header.top{--ink:#fff;--mute:#aaa;--line:#fff;color:#fff}   /* only the home page turns light-on-dark; the Archive, Swarm and other pages keep their own colors */
 html.idark .btns button{border-color:#fff}html.idark .purse{color:#fff}html.idark .acct button{color:#fff}
-html.idark:not(.fbp):not(.fbl):not(.fble):not(.fbpe):not(.fbsky) .purse .fmark{background:#fff} .fbc.fbl .fmark{background:#7ce300} .fbc.fble .fmark{background:linear-gradient(180deg,#f0ffd0 0%,#c4ff6a 22%,#7ce300 48%,#4f9e00 58%,#93f02a 78%,#dcffa8 100%)} .fbc.fble:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(40,90,0,.3))} .fbc.fbpe .fmark{background:linear-gradient(180deg,#ffe3f3 0%,#ff8fcb 22%,#ff2d95 48%,#b8005f 58%,#ff5cae 78%,#ffd2ea 100%)} .fbc.fbpe:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(120,0,50,.3))} .fbc.shake{animation:gshake .5s ease}
+html.idark:not(.fbp):not(.fbl):not(.fble):not(.fbpe):not(.fbsky):not(.fbskye) .purse .fmark{background:#fff} .fbc.fbl .fmark{background:#7ce300} .fbc.fble .fmark{background:linear-gradient(180deg,#f0ffd0 0%,#c4ff6a 22%,#7ce300 48%,#4f9e00 58%,#93f02a 78%,#dcffa8 100%)} .fbc.fble:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(40,90,0,.3))} .fbc.fbpe .fmark{background:linear-gradient(180deg,#ffe3f3 0%,#ff8fcb 22%,#ff2d95 48%,#b8005f 58%,#ff5cae 78%,#ffd2ea 100%)} .fbc.fbpe:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(120,0,50,.3))} .fbc.fbskye .fmark{background:linear-gradient(180deg,#f2fbff 0%,#a8e4fa 22%,#4fb6e6 48%,#1f7fb8 58%,#7fcdf0 78%,#d9f3ff 100%)} .fbc.fbskye:not(.locked) .fbw{filter:url(#lvbev) drop-shadow(2px 4px 0 rgba(10,60,100,.3))} .fbc.shake{animation:gshake .5s ease}
 .fbc .lgn{flex-wrap:wrap;gap:2px 8px}.fbc .lgn small{flex-basis:100%}
 /* white fairy boy with a black stroke: unlocked by making an account */
 html.fbwh .purse .fmark{background:#fff}
@@ -1955,8 +1959,10 @@ window.spendSpirits=spendSpirits;
 if(ls.get('2s-swbought')){openSwarmLock(false);document.documentElement.classList.remove('nosw')}
 drawPurse();
 /* fairy boy logos: earned from the spirit counter, then kept for good. The pick colours the fairy boy beside the counter */
-const FAIRIES=[['','Classic',0],['fbwh','White',"acct"],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbp','Pink',250],['fbpe','Pink embossed',0,150],['fbsky','Sky',350]];   /* a string need = unlocked by making an account */   /* a 4th entry = bought with spirits instead of earned */
+const FAIRIES=[['','Classic',0],['fbwh','White',"acct"],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbp','Pink',250],['fbpe','Pink embossed',0,150],['fbsky','Sky',350],['fbskye','Sky embossed',0,400]];   /* a string need = unlocked by making an account */   /* a 4th entry = bought with spirits instead of earned */
 const fbOwned=k=>!!ls.get('2s-fb-'+k);
+/* Sky embossed can only be bought once Sky has been earned (350 spirits) */
+const FB_GATE={fbskye:'fbsky'};const gateOk=k=>!FB_GATE[k]||fbBest>=FAIRIES.find(f=>f[0]===FB_GATE[k])[2];
 let fbBest=+(ls.get('2s-fbbest')||0)||0;
 function applyFairy(k){const r=document.documentElement;for(const f of FAIRIES)if(f[0])r.classList.toggle(f[0],f[0]===k)}
 function fairyAward(pop){for(const[k,,need]of FAIRIES)if(need&&purse>=need&&fbBest<need){fbBest=need;ls.set('2s-fbbest',need);ls.set('2s-fbpick',k);applyFairy(k);
@@ -1971,9 +1977,9 @@ const FBADD={fble:'adds a lime green outer glow',fbpe:'adds a pink outer glow'};
 function drawFairies(){const g=$('fbgrid'),pick=ls.get('2s-fbpick')||'';g.textContent='';
   for(const[k,name,need,cost]of FAIRIES){const acct=typeof need==='string',open=(cost||acct)?fbOwned(k):fbBest>=need,b=document.createElement('button');b.className='lgc fbc '+k+(open?'':' locked');b.setAttribute('aria-pressed',open&&k===pick);
     b.innerHTML='<span class="fbw">'+(open?'<i class="fmark"></i>':'')+'</span><span class="lgn"><span></span><small></small></span><div class="ants" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
-    b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=cost?(open?'Bought'+(FBADD[k]?' · '+FBADD[k]:''):'Buy for '+cost+' spirits'):acct?(open?'Unlocked':'Make an account'):need?'+'+need+' spirits award':'The original';
+    b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=cost?(open?'Bought'+(FBADD[k]?' · '+FBADD[k]:''):(gateOk(k)?'Buy for '+cost+' spirits':'Earn Sky first')):acct?(open?'Unlocked':'Make an account'):need?'+'+need+' spirits award':'The original';
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());if(!cost)b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',cost?'Locked fairy boy. Buy for '+cost+' spirits':acct?'Locked fairy boy. Make an account':'Locked fairy boy. Make '+need+' spirits')}else b.setAttribute('aria-label',name+' fairy boy');
-    b.onclick=()=>{if(!open){if(!cost)return;if(spendSpirits(cost)){ls.set('2s-fb-'+k,'1');ls.set('2s-fbpick',k);applyFairy(k);drawFairies()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}applyFairy(k);ls.set('2s-fbpick',k);g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}freeBars('fbgrid')}
+    b.onclick=()=>{if(!open){if(!cost)return;if(gateOk(k)&&spendSpirits(cost)){ls.set('2s-fb-'+k,'1');ls.set('2s-fbpick',k);applyFairy(k);drawFairies()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}applyFairy(k);ls.set('2s-fbpick',k);g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}freeBars('fbgrid')}
 applyFairy(ls.get('2s-fbpick')||'');fairyAward(false);
 const IFACES=[['','White',0],['ipink','Signature pink',500],['idark','Black',100],['ichk','Checkered',250],['iwood','Oak wood','wall10']],ifOwned=k=>!k||!!ls.get('2s-if-'+k);
 const applyIface=k=>{for(const[c]of IFACES)if(c)document.documentElement.classList.toggle(c,c===k)};applyIface(ls.get('2s-ifpick')||'');
