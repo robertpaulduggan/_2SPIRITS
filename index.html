@@ -1900,7 +1900,7 @@ function openLogoRoom(){bandWipe(openLogoRoom0)}
 function openLogoRoom0(){const g=$('lgrid');g.textContent='';const curK=['t1','t2','t3','t4','t5','tck','tbk','tbg','tbf','tbm','tpf','tpm','twood'].find(k=>document.documentElement.classList.contains(k))||'';
   for(const[k,name,need]of LOGOS){const open=logoOpen(need),sec=typeof need==='string',b=document.createElement('button');b.className='lgc '+k+(open?'':' locked');b.setAttribute('aria-pressed',open&&k===curK);
     b.innerHTML='<span class="lbw"><span class="lb"'+(open?' style="background-position:0 '+(k==='tpf'?0:k==='tpm'?11:LOGOS.findIndex(x=>x[0]===k))/11*100+'%"':'')+'></span></span><span class="lgn"><span></span><small></small></span><div class="ants" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
-    b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=sec?(open?(SECRET_HOW[need]||'Secret award'):'Secret'):need?'+'+need+' spirits award':'The original';
+    b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=sec?(open?(SECRET_HOW[need]||'Secret award'):(need==='wallpost'?'Post 2 public wall award':'Secret')):need?'+'+need+' spirits award':'The original';
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',sec?'Locked secret logo':'Locked logo. Make '+need+' spirits')}
     else b.setAttribute('aria-label',name+' logo');
     b.onclick=()=>{if(!open)return;applyLogo(k);try{localStorage.setItem('2s-lgpick',k)}catch(e){}g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}
