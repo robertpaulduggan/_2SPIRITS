@@ -726,7 +726,8 @@ html.fbpe .purse.up .fmw{animation:purse .4s cubic-bezier(.2,.8,.3,1.3)}
 .lb{position:absolute;left:-2.516%;top:-17.28%;width:105.03%;height:133.1%;background:url(logos2.webp) 0 0/100% 1200% no-repeat}
 .lgc.tpf:not(.locked) .lb{transform:scaleX(-1)}   /* the Classic picture, flipped */
 /* Oak wood interface: unlocked by posting 10 spirits to the Public wall */
-html.iwood,html.iwood body,html.iwood .stage{background:#c99a62 url(parts/wood-oak.jpg) center/cover no-repeat}
+html.iwood,html.iwood body{background:#c99a62 url(parts/wood-oak.jpg) center/cover no-repeat}
+html.iwood .stage{background:transparent}   /* the spirit square is blank: it looks straight through to the wood behind */
 .ifc .ifsw.iwood{background:url(parts/wood-oak.jpg) center/cover no-repeat}
 html.iwood .stage{box-shadow:0 6px 10px rgba(40,18,4,.55),0 2px 3px rgba(40,18,4,.5)}   /* the spirit square is the same wood as the page, so it gets a drop shadow to lift it off */
 /* Oak wood logo, embossed and 3D: the same bevel the other embossed logos use, plus a lift shadow */
