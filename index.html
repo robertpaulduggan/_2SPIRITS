@@ -981,7 +981,8 @@ function render(c,W,ch,clear,rec){
     else{const s=es*.85;dp('blush',C.img,W/2-gap-es*.15,cy,s,0,false);dp('blush',C.img2||C.img,W/2+gap+es*.15,cy,s,0,!C.img2)}}
   const E1=get('eyes');
   if(E1&&ch.v>=2){const q=rng(ch.seed^0x5eed1e),side=(e,s)=>e.kind==='lr'?(s?e.img2:e.img):e.kind==='pair'?(e.L?(s?e.R:e.L):null):e.img,
-      pool=[];for(const e of KIT.eyes)for(const s of[0,1]){const im=side(e,s);if(im)pool.push(im)}
+      pool=[],hs=new Set(KIT.eyes.filter(e=>e.kind==='pair'&&e.L).flatMap(e=>[e.L,e.R]));   /* v15: the cut-off half of a drawn pair is almost never used on its own (about 1 in 33) */
+      for(const e of KIT.eyes)for(const s of[0,1]){const im=side(e,s);if(im&&!(ch.v>=15&&hs.has(im)&&q()>.03))pool.push(im)}
       /* eyes Paul finds rarely look good: on new spirits they are swapped out 3 times in 4 */
       const RAREEYE=/^V20 APRIL 10 EYES 4\./i,rareIm=new Set(KIT.eyes.filter(e=>RAREEYE.test(e.name||'')).flatMap(e=>[e.img,e.img2,e.L,e.R]).filter(Boolean)),
       pick=()=>{let im=pool[Math.floor(q()*pool.length)];for(let k=0;k<6&&ch.v>=6&&rareIm.has(im)&&q()<.75;k++)im=pool[Math.floor(q()*pool.length)];return im};
@@ -1046,7 +1047,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:14};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:15};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
