@@ -1006,7 +1006,9 @@ function render(c,W,ch,clear,rec){
   const v6=ch.v>=6&&!mac;   /* v6: nose and mouth sit below the eyes and stay smaller than them, so nothing piles on top of the eyes */
   const N=get('noses');if(N){L.push({k:'noses',name:'Nose',img:N.img});let ny=hy+hh*(o.noseY+(mac?.07:0)+jp(.03)),nw=hw*o.noseSize*(mac?1.9:1)*j(.15);if(v6){nw=Math.min(nw,es*.6);ny=Math.max(ny,eyY+es*.42)}dp('noses',N.img,W/2,ny,nw,0,false)}
   const M=get('mouths');if(M){L.push({k:'mouths',name:'Mouth',img:M.img});let my=hy+hh*(o.mouthY+(mac?.19:0)+jp(.03)),mw=hw*o.mouthSize*(mac?2.15:1)*j(.15);const mask=ch.v>=8&&/^mouth 5\.png$/i.test(M.name||'');if(mask)mw*=1.6;   /* the gas mask mouth reads better big: 1.6x on new spirits */
-    if(v6){mw=Math.min(mw,span*(mask?1.25:.8));const mh=mw*M.img.height/M.img.width;my=Math.max(my,eyY+es*.55+mh*.5);my=Math.min(my,hy+hh*.9-mh*.5)}if(DF&&ch.v>=9){mw=Math.min(Math.max(mw,hw*.34),hw*.46);my=hy+hh*.672}   /* drawn-face heads: the mouth sits right over the drawn mouth and covers it */
+    if(v6){mw=Math.min(mw,span*(mask?1.25:.8));let mh=mw*M.img.height/M.img.width;if(mask&&ch.v>=12){   /* v12: the gas mask shrinks to fit between the eyes and the chin, so it can't push up over the eyes */
+      const room=hy+hh*.9-(eyY+es*.55);if(mh>room){mw=room*M.img.width/M.img.height;mh=room}}
+    my=Math.max(my,eyY+es*.55+mh*.5);my=Math.min(my,hy+hh*.9-mh*.5)}if(DF&&ch.v>=9){mw=Math.min(Math.max(mw,hw*.34),hw*.46);my=hy+hh*.672}   /* drawn-face heads: the mouth sits right over the drawn mouth and covers it */
     dp('mouths',M.img,W/2,my,mw,0,false)}
   c.restore();c.restore();LIME=false;
   if(rec)LAYERS=L;
@@ -1042,7 +1044,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:11};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:12};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
