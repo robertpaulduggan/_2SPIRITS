@@ -1225,7 +1225,7 @@ const refit=()=>document.querySelectorAll('.name').forEach(el=>{if(el.offsetPare
 addEventListener('resize',refit);if(document.fonts){document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit)}
 let cur=null,hist=[],pos=-1;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:19};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:19};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95';else if(fc.contains('fbskye'))ch.glow='#87ceeb'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
@@ -1977,12 +1977,12 @@ function freeBars(id){const g=document.getElementById(id);if(!g)return;const K='
   if(Array.isArray(seen)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)cards.forEach((b,i)=>{if(!b.classList.contains('locked')&&!seen.includes(String(i))){b.classList.add('freed');b.insertAdjacentHTML('beforeend',lockSvg());setTimeout(()=>b.classList.remove('freed'),2600)}});
   try{localStorage.setItem(K,JSON.stringify([...new Set([...(Array.isArray(seen)?seen:[]),...open])]))}catch(e){}}
 /* what each fairy boy adds to a spirit, shown once it is bought */
-const FBADD={fble:'adds a lime green outer glow',fbpe:'adds a pink outer glow'};
+const FBADD={fble:'adds a lime green outer glow',fbpe:'adds a pink outer glow',fbskye:'adds a light blue outer glow'};
 function drawFairies(){const g=$('fbgrid'),pick=ls.get('2s-fbpick')||'';g.textContent='';
   for(const[k,name,need,cost]of FAIRIES){const acct=typeof need==='string',open=(cost||acct)?fbOwned(k):fbBest>=need,b=document.createElement('button');b.className='lgc fbc '+k+(open?'':' locked');b.setAttribute('aria-pressed',open&&k===pick);
     b.innerHTML='<span class="fbw">'+(open?'<i class="fmark"></i>':'')+'</span><span class="lgn"><span></span><small></small></span><div class="ants" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
     b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=cost?(open?'Bought'+(FBADD[k]?' · '+FBADD[k]:''):(gateOk(k)?'Buy for '+cost+' spirits':'Earn Sky first')):acct?(open?'Unlocked':'Make an account'):need?'+'+need+' spirits award':'The original';
-    const sm=b.querySelector('.lgn small');if(open&&FBADD[k]){const lime=k==='fble';sm.style.color=lime?'#5fb300':'#ff2d95';sm.style.textShadow=lime?'0 0 3px #b8ff3a,0 0 7px #b8ff3a':'0 0 3px #ffb3dc,0 0 7px #ff8fcb'}   /* the glow text takes the glow's colour */
+    const sm=b.querySelector('.lgn small');if(open&&FBADD[k]){const GT={fble:['#5fb300','0 0 3px #b8ff3a,0 0 7px #b8ff3a'],fbpe:['#ff2d95','0 0 3px #ffb3dc,0 0 7px #ff8fcb'],fbskye:['#3a9fd0','0 0 3px #d6f0ff,0 0 7px #87ceeb']}[k];sm.style.color=GT[0];sm.style.textShadow=GT[1]}   /* the glow text takes the glow's colour */
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());if(!cost)b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',cost?'Locked fairy boy. Buy for '+cost+' spirits':acct?'Locked fairy boy. Make an account':'Locked fairy boy. Make '+need+' spirits')}else b.setAttribute('aria-label',name+' fairy boy');
     b.onclick=()=>{if(!open){if(!cost)return;if(gateOk(k)&&spendSpirits(cost)){ls.set('2s-fb-'+k,'1');ls.set('2s-fbpick',k);applyFairy(k);drawFairies()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}applyFairy(k);ls.set('2s-fbpick',k);g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}freeBars('fbgrid')}
 applyFairy(ls.get('2s-fbpick')||'');fairyAward(false);
