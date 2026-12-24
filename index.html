@@ -1413,7 +1413,7 @@ const closeView=()=>{$('view').hidden=true};
 $('vArc').onclick=()=>{closeView();openArc()};
 $('vHome').onclick=()=>{closeView();$('arcBtn').focus()};
 async function vSave(full){if(!vch)return;const k=mkC(2000,2000);const set=full?new Set(['bg','backdrop'].filter(x=>VHID.has(x))):VHID;
-  const old=HID,ob=BD;HID=set;BD=vBD;try{render(k.getContext('2d'),2000,vch)}finally{HID=old;BD=ob}const blob=await new Promise(res=>k.toBlob(res,'image/png'));
+  const old=HID,ob=BD;HID=set;BD=vBD;try{render(k.getContext('2d'),2000,vch)}finally{HID=old;BD=ob}if(vBD&&!set.has('backdrop'))wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
   const n=nameOf(vch.seed).replace(/^_v20_/,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+(full?'':'-edit');
   await saveOut(blob,`_v20-${n}.png`,vmsg)}
 $('vSaveAll').onclick=()=>vSave(true);
@@ -1488,7 +1488,12 @@ $('sheetClose').onclick=()=>{$('sheet').hidden=true};
 /* save, where the page is allowed to */
 let dl=null;
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){}})();
-$('save').onclick=async()=>{if(!cur)return;const k=mkC(2000,2000);{const ob=BD;BD=hBD;try{render(k.getContext('2d'),2000,cur)}finally{BD=ob}}const blob=await new Promise(res=>k.toBlob(res,'image/png'));
+/* saved PNGs with a backdrop get a small "2spirits by virus2020" on a random corner */
+function wmark(k){const x=k.getContext('2d'),W=k.width,H=k.height,txt='2spirits by virus2020',fs=Math.round(W*.03),pad=Math.round(W*.035),c=Math.floor(Math.random()*4);
+  x.save();x.font=`800 ${fs}px Arial,Helvetica,sans-serif`;const tw=x.measureText(txt).width,left=c%2===0,top=c<2;
+  x.globalAlpha=.9;x.shadowColor='rgba(40,12,4,.65)';x.shadowBlur=fs*.25;x.shadowOffsetY=2;x.fillStyle='#fff';x.textBaseline='alphabetic';
+  x.fillText(txt,left?pad:W-pad-tw,top?pad+fs:H-pad);x.restore()}
+$('save').onclick=async()=>{if(!cur)return;const k=mkC(2000,2000);{const ob=BD;BD=hBD;try{render(k.getContext('2d'),2000,cur)}finally{BD=ob}}if(hBD)wmark(k);const blob=await new Promise(res=>k.toBlob(res,'image/png'));
   const n=nameOf(cur.seed).replace(/^_v20_/,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
   await saveOut(blob,`_v20-${n}.png`,msg)};
 
