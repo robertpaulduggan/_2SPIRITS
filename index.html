@@ -1243,10 +1243,21 @@ window.S2={HIST,KIT,thumbsOf:c=>thumbsOf(c),renderHist:()=>renderHist(),arcGate:
 /* favorites page entries, newest first like the Archive; thumbnails made once and kept */
 const favThumbCache=new Map();function favList(){return favs.map(f=>{let e=favThumbCache.get(f.ch.seed);if(!e){e=Object.assign({ch:f.ch},thumbsOf(f.ch));favThumbCache.set(f.ch.seed,e)}return e})}
 const DYK_ON=true;   /* the Did you know memo: once, at the 20th spirit */
-let dykAt=DYK_ON?20:-1;try{if(localStorage.getItem('2s-dyk2'))dykAt=-1}catch(e){}
+/* the random spirit (10 to 50) where the logo tip pops up, picked once and kept */
+const pickOnce=(key,lo,hi)=>{try{let t=+localStorage.getItem(key)||0;if(!t){t=lo+Math.floor(Math.random()*(hi-lo+1));localStorage.setItem(key,t)}return t}catch(e){return lo}};
+let dykAt=DYK_ON?pickOnce('2s-dykAt',10,50):-1;try{if(localStorage.getItem('2s-dyk2'))dykAt=-1}catch(e){}
 function dyk(){if(!$('arch').hidden||!$('swarmV').hidden){dykAt=made+3;return}try{localStorage.setItem('2s-dyk2','1')}catch(e){}
   const d=document.createElement('div');d.className='dyk';d.setAttribute('role','status');d.innerHTML='<b>Did you know?</b>You can click the <u>_2SPIRITS</u> logo to edit your in-game preferences.';
   document.body.append(d);const off=()=>{d.classList.add('gone');setTimeout(()=>d.remove(),450)};d.onclick=off;setTimeout(off,9000)}
+/* account tip: once, at a random spirit between 6 and 80, only while nobody is signed in */
+const acctAt=pickOnce('2s-acctAt',6,80);
+function signedIn(){try{return !!localStorage.getItem('sb2s-session')}catch(e){return false}}
+function acctDyk(){try{if(localStorage.getItem('2s-acctdyk'))return}catch(e){return}
+  if(document.querySelector('.dyk')){setTimeout(acctDyk,9500);return}
+  try{localStorage.setItem('2s-acctdyk','1')}catch(e){}
+  if(signedIn())return;
+  const d=document.createElement('div');d.className='dyk';d.setAttribute('role','status');d.innerHTML='<b>Did you know?</b>You can create a _2SPIRITS account and save your spirits.';
+  document.body.append(d);const off=()=>{d.classList.add('gone');setTimeout(()=>d.remove(),450)};d.onclick=()=>{off();window.__openAcct&&window.__openAcct()};setTimeout(off,9000)}
 let firstIn=false,qShown=false;const mine=[];
 let triedBd=false,nudgeT=0;
 function nudgeOff(){const n=document.querySelector('.bdnudge');if(n){n.classList.add('gone');setTimeout(()=>n.remove(),400)}clearTimeout(nudgeT)}
@@ -1254,7 +1265,7 @@ function nudgeBd(){if(triedBd||document.querySelector('.bdnudge')||!$('arch').hi
   n.textContent='Try a backdrop!';$('bdw').append(n);const b=$('hbd');b.classList.remove('flick');void b.offsetWidth;b.classList.add('flick');
   nudgeT=setTimeout(nudgeOff,7000);setTimeout(()=>addEventListener('pointerdown',nudgeOff,{once:true}),400)}
 let made=(()=>{let m=0;try{m=+(localStorage.getItem('2s-made')||0)||0;if(!m)m=+(localStorage.getItem('2s-purse')||0)||0;m=Math.max(m,+(localStorage.getItem('2s-lgbest')||0)||0)}catch(e){}return m})(),nextParade=12;   /* made = every spirit ever made on this account (synced as the highest value, so logo unlocks never drop) */   /* parade at 12, then again only every 75–100 spirits, for people really using it */
-function next(){if(!KIT.heads.length)return;const ch=fresh();made++;try{localStorage.setItem('2s-made',made)}catch(e){}addSpirits(1);levelUp();mine.push(ch);if(mine.length>50)mine.shift();if(qShown){qShown=false;firstIn=true}swarmGate();if(made===dykAt)setTimeout(dyk,1200);if(made===5&&!triedBd)setTimeout(nudgeBd,700);$('go').textContent='+ New spirit';{const r=document.documentElement;if(r.classList.contains('q0')){r.classList.remove('q0');r.classList.add('q1');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.remove('q1')))}}if(made===nextParade){nextParade+=75+Math.floor(Math.random()*26);setTimeout(parade,900)}setTimeout(rainCheck,2200);if(hBD){ch.bdi=randBd(hBD.i);checkBdSecret(ch.bdi)}hist.push({ch,...thumbsOf(ch)});if(hist.length>100)hist.shift();   /* the Archive keeps the last 100, enough for a 10x10 grid */pos=hist.length-1;renderHist();show(ch,true);$('hint').textContent=''}
+function next(){if(!KIT.heads.length)return;const ch=fresh();made++;try{localStorage.setItem('2s-made',made)}catch(e){}addSpirits(1);levelUp();mine.push(ch);if(mine.length>50)mine.shift();if(qShown){qShown=false;firstIn=true}swarmGate();if(made===dykAt)setTimeout(dyk,1200);if(made===acctAt)setTimeout(acctDyk,2400);if(made===5&&!triedBd)setTimeout(nudgeBd,700);$('go').textContent='+ New spirit';{const r=document.documentElement;if(r.classList.contains('q0')){r.classList.remove('q0');r.classList.add('q1');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.remove('q1')))}}if(made===nextParade){nextParade+=75+Math.floor(Math.random()*26);setTimeout(parade,900)}setTimeout(rainCheck,2200);if(hBD){ch.bdi=randBd(hBD.i);checkBdSecret(ch.bdi)}hist.push({ch,...thumbsOf(ch)});if(hist.length>100)hist.shift();   /* the Archive keeps the last 100, enough for a 10x10 grid */pos=hist.length-1;renderHist();show(ch,true);$('hint').textContent=''}
 $('go').onclick=next;
 $('back').onclick=()=>{if(pos<=0||!hist[pos-1])return;pos--;show(hist[pos].ch,true);syncHeart()};
 function syncBack(){const b=$('back');if(b)b.disabled=pos<=0}
@@ -1909,7 +1920,7 @@ async function auth(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'
 async function token(){if(!ses)return null;if(ses.exp-Date.now()/1000>60)return ses.at;
   try{const j=await auth('token?grant_type=refresh_token',{refresh_token:ses.rt});const s=toSes(j);if(s){s.email=s.email||ses.email;keep(s);return s.at}}catch(e){if(/invalid|not found|revoked/i.test(e.message))keep(null)}return null}
 /* what gets saved: every 2s- setting in this browser, plus the Archive */
-const LOCALONLY=/^2s-(arcopen|dyk2)$/;
+const LOCALONLY=/^2s-(arcopen|dyk2|dykAt|acctAt|acctdyk)$/;
 function snapLS(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('2s-')&&!LOCALONLY.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
 const recipe=ch=>{const o={};for(const k in ch)if(k[0]!=='_')o[k]=ch[k];return o};
 function snapHist(){try{return(window.S2?S2.HIST:[]).map(h=>recipe(h.ch))}catch(e){return[]}}
@@ -1952,7 +1963,7 @@ async function doAuth(make){const em=$a('acEmail').value.trim(),pw=$a('acPw').va
   catch(e){m.textContent=/invalid login/i.test(e.message)?'Wrong email or password.':/already registered|already exists/i.test(e.message)?'That email already has an account. Tap Sign in.':e.message}
   finally{$a('acSignIn').disabled=$a('acMake').disabled=false}}
 async function signOut(){try{await push(true)}catch(e){}const t=ses&&ses.at;keep(null);cloudReady=false;lastPush='';if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:H(t)}).catch(()=>{});closeSheet()}
-$a('acctBtn').onclick=openSheet;$a('acClose').onclick=closeSheet;$a('acSignIn').onclick=()=>doAuth(false);$a('acMake').onclick=()=>doAuth(true);$a('acSignOut').onclick=signOut;
+window.__openAcct=openSheet;$a('acctBtn').onclick=openSheet;$a('acClose').onclick=closeSheet;$a('acSignIn').onclick=()=>doAuth(false);$a('acMake').onclick=()=>doAuth(true);$a('acSignOut').onclick=signOut;
 $a('acPw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth(false)});
 $a('acSheet').addEventListener('click',e=>{if(e.target.id==='acSheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$a('acSheet').hidden)closeSheet()});
