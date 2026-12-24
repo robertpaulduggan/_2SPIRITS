@@ -1698,14 +1698,14 @@ function favThumb(ch){const k=mkC(160,160);render(k.getContext('2d'),160,Object.
 function saveFavs(){ls.set('2s-favs',JSON.stringify(favs.map(f=>chData(f.ch))))}
 function syncHeart(){const on=!!cur&&favs.some(f=>f.ch===cur||f.ch.seed===cur.seed);$('favh').setAttribute('aria-pressed',on);$('favh').setAttribute('aria-label',on?'Remove from favorites':'Save to favorites');const fb=$('favBtn');fb.setAttribute('aria-pressed',on);fb.setAttribute('aria-label',on?'Remove from favorites':'Save to favorites');fb.title=on?'Remove from favorites':'Favorite'}
 function drawShelf(){const r=$('shelfRow');r.textContent='';favs.slice().reverse().forEach(f=>{const b=document.createElement('button');b.setAttribute('aria-label',nameOf(f.ch.seed));const im=document.createElement('img');im.src=f.run;im.alt='';b.append(im);b.onclick=()=>{show(f.ch,true);setTimeout(syncHeart,200)};r.append(b)});$('shint').hidden=!(favOn&&!favs.length);$('favOpen').hidden=!(favOn&&favs.length>=3);$('shelf').classList.toggle('open',favOn)}
-function addFav(ch){if(!ch||favs.some(f=>f.ch.seed===ch.seed))return;favs.push({ch,run:favThumb(ch)});if(favs.length>40)favs.shift();saveFavs()}
+function addFav(ch){if(!ch||favs.some(f=>f.ch.seed===ch.seed))return;favs.push({ch,run:favThumb(ch)});saveFavs()}
 function savedPng(ch){if(!ch)return;if(!favOn){favUnlock(true,ch);return}addFav(ch);syncHeart();drawShelf()}   /* every saved PNG goes into favorites */
 function favUnlock(first,ch=cur){if(favOn)return;favOn=true;document.documentElement.classList.add('favon');ls.set('2s-favon','1');
   if(first)addFav(ch);   /* the spirit they just saved is waiting behind the curtain */
   syncHeart();drawShelf();
   if(first){const tg=document.createElement('span');tg.className='favtag';tg.textContent='♡ Favorites unlocked!';$('shelf').append(tg);setTimeout(()=>{tg.classList.add('gone');setTimeout(()=>tg.remove(),450)},3200)}}
 $('favh').addEventListener('click',e=>{e.stopPropagation();if(!cur||!favOn)return;const i=favs.findIndex(f=>f.ch===cur||f.ch.seed===cur.seed);
-  if(i>=0)favs.splice(i,1);else favs.push({ch:cur,run:favThumb(cur)});if(favs.length>40)favs.shift();
+  if(i>=0)favs.splice(i,1);else favs.push({ch:cur,run:favThumb(cur)});
   const b=$('favh');b.classList.remove('pop','unlock');void b.offsetWidth;b.classList.add('pop');saveFavs();syncHeart();drawShelf()});
 ['pointerdown','pointerup'].forEach(ev=>$('favh').addEventListener(ev,e=>e.stopPropagation()));
 $('favBtn').addEventListener('click',()=>{if(!cur)return;if(!favOn)favUnlock(false);
@@ -1720,9 +1720,12 @@ $('vFav').onclick=()=>{if(!vch||!favOn)return;const i=favs.findIndex(f=>f.ch.see
 {const _o=openView;openView=function(){const r=_o.apply(this,arguments);setTimeout(syncVFav,0);return r}}
 {const _n=next;next=function(){_n.apply(this,arguments);syncHeart()}}
 /* bring back saved favorites once the parts have loaded */
-(function favBoot(){if(!KIT.heads.length){setTimeout(favBoot,300);return}
-  try{const a=JSON.parse(ls.get('2s-favs')||'[]');for(const ch of a)if(ch&&typeof ch.seed==='number')favs.push({ch,run:favThumb(ch)})}catch(e){}
-  if(ls.get('2s-favon'))favUnlock(false)})();
+/* rebuild the favorites list from this phone's saved copy (also after the account's favorites are merged in) */
+function reloadFavs(){if(!KIT.heads.length){setTimeout(reloadFavs,300);return}
+  favs.length=0;try{const a=JSON.parse(ls.get('2s-favs')||'[]');for(const ch of a)if(ch&&typeof ch.seed==='number')favs.push({ch,run:favThumb(ch)})}catch(e){}
+  if(favs.length&&!favOn)favUnlock(false);else if(ls.get('2s-favon')&&!favOn)favUnlock(false);
+  try{drawShelf();syncHeart()}catch(e){}}
+(function favBoot(){if(!KIT.heads.length){setTimeout(favBoot,300);return}reloadFavs()})();
 
 /* logo tiers: +10 bronze, +25 silver, +50 gold */
 const TIERS=[[10,'t1'],[25,'t2'],[50,'t3'],[100,'t4'],[200,'t5']];
@@ -1891,6 +1894,7 @@ async function syncIn(){let d=null;try{d=await pull()}catch(e){console.warn(e);r
   cloudReady=true;if(!d){await push(true);return false}
   const loc=snapLS(),cl=d.ls||{};let changed=false;
   for(const k of new Set([...Object.keys(loc),...Object.keys(cl)])){if(LOCALONLY.test(k))continue;const v=mergeVal(loc[k],cl[k]);if(v!=null&&v!==loc[k]){try{localStorage.setItem(k,v);changed=true}catch(e){}}}
+  if(loc['2s-favs']!==ls.get('2s-favs'))reloadFavs();
   if(Array.isArray(d.hist))cloudHist=d.hist;
   if(changed){try{if(!sessionStorage.getItem('2s-synced')){sessionStorage.setItem('2s-synced','1');location.reload();return true}}catch(e){}}
   restoreHist();await push();return false}
