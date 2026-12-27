@@ -994,6 +994,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
       <div class="swfmt" role="group" aria-label="Shape"><button data-f="45" aria-pressed="true">4 : 5</button><button data-f="912" aria-pressed="false">9 : 12</button><button data-f="32" aria-pressed="false">3 : 2</button><button data-f="11" aria-pressed="false">Square</button></div>
       <label class="swrow"><span id="swNL">How many spirits</span> <b id="swNV"></b><input type="range" id="swN" min="30" max="300" value="150" autocomplete="off"></label>
       <label class="swrow"><span>Size range</span> <b class="sw10" id="swSpV">6</b><input type="range" id="swSp" min="1" max="10" step="1" value="6" autocomplete="off"></label>
+      <label class="swrow"><span>Spacing</span> <b class="sw10" id="swGpV">1</b><input type="range" id="swGp" min="1" max="5" step="1" value="1" autocomplete="off"></label>
       <label class="swrow sw-off"><span>Density</span><input type="range" id="swDe" min="20" max="100" value="62"></label>
       <label class="swrow"><span>Like colors</span> <b class="sw10" id="swLkV">1</b><input type="range" id="swLk" min="1" max="10" step="1" value="1" autocomplete="off"></label>
       <label class="swtog"><input type="checkbox" id="swEy" checked> Floating eyes between spirits</label>
@@ -1718,16 +1719,16 @@ let swBgC='#ffffff',swBgC2='#ff2d95',swGrad=false,swStop=0,swBdImg=null,swBdI=nu
 const bgFill=(c,W,H)=>{if(swBdImg){const im=swBdImg,tw=W/2,th=tw*im.height/im.width;   /* the backdrop repeats across the whole sheet, so a long sheet shows the same design again and again */
   for(let y=0;y<H+th;y+=th)for(let x=0;x<W+tw;x+=tw)c.drawImage(im,x,y,tw,th);return}if(swGrad){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,swBgC);g.addColorStop(1,swBgC2);c.fillStyle=g}else c.fillStyle=swBgC;c.fillRect(0,0,W,H)};
 let mode='edge',sheetCount=0,sheetKey='',sheetPlan=null;
-const planAll=()=>{const pool=likeSet(),want=+S('swN').value,h=dims(1000)[1]/1000,key=[fmt,layoutSeed,mixSeed,want,S('swSp').value,S('swLk').value,S('swEy').checked,pool.map(c=>c.seed+'.'+(c.pv||0)).join()].join('|');
+const planAll=()=>{const pool=likeSet(),want=+S('swN').value,h=dims(1000)[1]/1000,key=[fmt,layoutSeed,mixSeed,want,S('swSp').value,S('swGp').value,S('swLk').value,S('swEy').checked,pool.map(c=>c.seed+'.'+(c.pv||0)).join()].join('|');
   if(key===sheetKey)return sheetPlan;
-  const r=rng(layoutSeed^mixSeed),G=360,R=Math.round(G*h),grid=new Int16Array(G*R),sp=(S('swSp').value-1)/9,T=Math.min(want,pool.length*9),placed=[],at=new Map(pool.map(c=>[c,[]])),rank=new Map(pool.map(c=>[c,r()]));
+  const r=rng(layoutSeed^mixSeed),G=360,R=Math.round(G*h),grid=new Int16Array(G*R),sp=(S('swSp').value-1)/9,gp=+S('swGp').value,T=Math.min(want,pool.length*9),placed=[],at=new Map(pool.map(c=>[c,[]])),rank=new Map(pool.map(c=>[c,r()]));
   const fits=(cs,cx,cy,me=0)=>{const n=cs.length;for(const st of[17,1])for(let i=0;i<n;i+=st){const X=cs[i][0]+cx,Y=cs[i][1]+cy;if(X<0||Y<0||X>=G||Y>=R)return false;const q=grid[Y*G+X];if(q&&q!==me)return false}return true};
   const put=(cs,cx,cy,id)=>{for(const[x,y]of cs)grid[(cy+y)*G+cx+x]=id};
   /* sizes: a few heroes, some middles, plenty of small ones, scaled to fill the sheet */
   const z=[];for(let i=0;i<T;i++){const u=(i+.5)/T;z.push(1+sp*9*Math.pow(1-u,5)+sp*2.2*Math.pow(1-u,1.6)+r()*.25)}z.sort((a,b)=>b-a);
   const k=Math.sqrt(h*1.35/z.reduce((q,x)=>q+x*x,0)),sizes=z.map(x=>Math.min(.36,x*k)),edgeFrom=Math.max(3,Math.round(T*.04)),edgeTo=Math.round(T*.34);
   sizes.forEach((s0,i)=>{let s=s0;
-    const far0=Math.min(.42,.95/Math.sqrt(Math.max(1,T/pool.length)));
+    const far0=Math.min(.42,.95/Math.sqrt(Math.max(1,T/pool.length)))*(1+.07*(gp-1));   /* spacing 1-5: a little more room between spirits */
     for(let go=0;go<9;go++,s*=.9){const nC=Math.max(5,Math.round(s*G)),far=far0*(1-go*.09)*G;
       const line=[...pool].sort((a,b)=>at.get(a).length-at.get(b).length||rank.get(a)-rank.get(b)).slice(0,i<pool.length?4:8);
       for(const ch of line){const mates=at.get(ch),rot=Math.round((r()*2-1)*5)*.02,flip=mates.length?!mates[mates.length-1][2]:r()<.5,cs=cellsOf(maskOf(sprite(ch,160),ch.seed+'.'+(ch.pv||0),rot),nC,flip,0);
@@ -1743,7 +1744,7 @@ const planAll=()=>{const pool=likeSet(),want=+S('swN').value,h=dims(1000)[1]/100
     const cs=cellsOf(maskOf(sprite(p.ch,160),p.ch.seed+'.'+(p.ch.pv||0),p.rot),n,p.flip,0),d=(n-p.n)/2,j=3+round;
     for(let t=0;t<22;t++){const cx=Math.round(p.px-d+(t?(r()*2-1)*j:0)),cy=Math.round(p.py-d+(t?(r()*2-1)*j:0));if(!fits(cs,cx,cy,i+1))continue;
       put(p.cs,p.px,p.py,0);put(cs,cx,cy,i+1);p.cs=cs;p.px=cx;p.py=cy;p.n=n;break}}};
-  grow(7,2.1);
+  grow(7,2.1-.12*(gp-1));
   /* wide size ranges leave holes between the big ones: find the open pockets and fill them with spirits sized to fit, still kept away from their own copies, then let everyone grow again */
   {const hole=(x,y)=>{let rad=2;for(;rad<G*.2;rad+=2){for(let a=0;a<16;a++){const X=Math.round(x+Math.cos(a*Math.PI/8)*rad),Y=Math.round(y+Math.sin(a*Math.PI/8)*rad);if(X<0||Y<0||X>=G||Y>=R||grid[Y*G+X])return rad}}return rad};
    const minHole=G*(.03-sp*.008),far0=Math.min(.42,.95/Math.sqrt(Math.max(1,T/pool.length)))*G;let added=0;
@@ -1753,7 +1754,7 @@ const planAll=()=>{const pool=likeSet(),want=+S('swN').value,h=dims(1000)[1]/100
        const rot=Math.round((r()*2-1)*5)*.02,flip=mates.length?!mates[mates.length-1][2]:r()<.5,cs=cellsOf(maskOf(sprite(ch,160),ch.seed+'.'+(ch.pv||0),rot),nC,flip,0);let hit=null;
        for(let k=0;k<12&&!hit;k++){const cx=Math.round(x-nC/2+(k?(r()*2-1)*rad*.35:0)),cy=Math.round(y-nC/2+(k?(r()*2-1)*rad*.35:0));if(fits(cs,cx,cy))hit=[cx,cy]}
        if(hit){const[cx,cy]=hit;put(cs,cx,cy,placed.length+1);const X=cx+nC/2,Y=cy+nC/2;mates.push([X,Y,flip]);rank.set(ch,r());placed.push({cx:X,cy:Y,px:cx,py:cy,n:nC,n0:nC,cs,ch,flip,rot});added++;break}}}
-   if(added)grow(5,1.8)}
+   if(added)grow(5,1.8-.1*(gp-1))}
   for(const p of placed){p.x=(p.px+p.n/2)/G;p.y=(p.py+p.n/2)/G;p.s=p.n/G;p.cs=null}
   const specks=[];if(S('swEy').checked){const P=eyePool(),last=[];for(let i=0,t=0;i<T*.32&&t<6000;t++){const im=P[Math.floor(r()*P.length)],nC=Math.max(5,Math.round(G*(.013+r()*.014))),cx=Math.floor(r()*(G-nC)),cy=Math.floor(r()*(R-nC));
       if(grid[(cy+(nC>>1))*G+cx+(nC>>1)]||last.some(l=>l[2]===im&&Math.hypot(l[0]-cx,l[1]-cy)<G*.3))continue;const cs=cellsOf(maskOf(im,eyeKey(im),0),nC,false,0);if(!fits(cs,cx,cy))continue;put(cs,cx,cy,9999);last.push([cx,cy,im]);specks.push({x:(cx+nC/2)/G,y:(cy+nC/2)/G,s:nC/G,im});i++}}
@@ -1776,8 +1777,8 @@ const setMode=m=>{mode=m;syncOpts();S('swM1').setAttribute('aria-pressed',m==='e
 S('swM1').onclick=()=>setMode('edge');syncOpts();
 S('swRe').onclick=()=>{layoutSeed=Math.floor(Math.random()*2**31);draw()};
 S('swarmV').querySelectorAll('.swfmt button').forEach(b=>b.onclick=()=>{fmt=b.dataset.f;S('swarmV').querySelectorAll('.swfmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
-let swT=0;const later=()=>{S('swNV').textContent=S('swN').value;S('swSpV').textContent=S('swSp').value;S('swLkV').textContent=S('swLk').value;clearTimeout(swT);swT=setTimeout(draw,120)};
-for(const id of['swN','swSp','swDe','swLk'])S(id).addEventListener('input',later);
+let swT=0;const later=()=>{S('swNV').textContent=S('swN').value;S('swSpV').textContent=S('swSp').value;S('swGpV').textContent=S('swGp').value;S('swLkV').textContent=S('swLk').value;clearTimeout(swT);swT=setTimeout(draw,120)};
+for(const id of['swN','swSp','swGp','swDe','swLk'])S(id).addEventListener('input',later);
 for(const id of['swEy','swMi','swSe'])S(id).addEventListener('change',draw);
 S('swM2').onclick=()=>setMode('off');
 /* color backdrop: 10 swarms (counted on this device, kept between visits) part the curtain */
