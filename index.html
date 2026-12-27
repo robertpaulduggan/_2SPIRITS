@@ -41,6 +41,7 @@ button{font:inherit;color:inherit}
 .swpanel{display:flex;flex-direction:column;gap:14px}
 .swv button{font:700 15px Arial,Helvetica,sans-serif;border:0;border-radius:0;padding:13px 14px;background:#000;color:#fff;cursor:pointer}
 .swv button.go{background:#ff2d95}
+.swv button.swprev[hidden]{display:none}
 .swv button.swgold{color:#3a2800;background:linear-gradient(180deg,#fff3b0 0%,#f2c94c 35%,#c8961f 70%,#f5d77a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.3)}
 .swv button:focus-visible,.swv input:focus-visible{outline:3px solid #2a7fff;outline-offset:2px}
 .swseg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
@@ -995,6 +996,7 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
     <div class="swpanel">
       <div class="swmode" role="group" aria-label="Swarm style" hidden><button id="swM1" aria-pressed="true">Edge to edge</button><button id="swM2" aria-pressed="false">Off the edges</button></div>
       <button class="go" id="swGo">New swarm <span class="gocost"><i class="fmark cost"></i>1</span></button>
+      <button class="go swprev" id="swPrev" type="button" hidden>← Previous swarm</button>
       <button class="swopt" id="swRe">Rearrange same spirits</button>
       <div class="swfmt" role="group" aria-label="Shape"><button data-f="45" aria-pressed="true">4 : 5</button><button data-f="912" aria-pressed="false">9 : 12</button><button data-f="32" aria-pressed="false">3 : 2</button><button data-f="11" aria-pressed="false">Square</button></div>
       <label class="swrow"><span id="swNL">How many spirits</span> <b id="swNV"></b><input type="range" id="swN" min="30" max="300" value="150" autocomplete="off"></label>
@@ -1838,11 +1840,15 @@ swUnlock();
   S('bdBuy').onclick=()=>{if(own())return;if(window.spendSpirits(100)){try{localStorage.setItem('2s-swbdbought','1')}catch(e){}say('Backdrops unlocked!');pickBd()}
     else{const b=S('bdBuy');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Backdrops open for 100 spirits. Make more spirits to fill up.')}};
   sync()}
-const fresh=()=>{layoutSeed=Math.floor(Math.random()*2**31);mixSeed=Math.floor(Math.random()*2**31);
+/* the last swarms, so a swarm made by accident can be brought back (free) */
+let swPrevStack=[];
+function syncPrev(){const b=S('swPrev');if(b)b.hidden=!swPrevStack.some(p=>p.f===favSw)}
+const fresh=()=>{if(layoutSeed){swPrevStack.push({l:layoutSeed,m:mixSeed,f:favSw});if(swPrevStack.length>30)swPrevStack.shift()}layoutSeed=Math.floor(Math.random()*2**31);mixSeed=Math.floor(Math.random()*2**31);
   if(likeAmt()>=.4&&fam&&KIT.heads.length){const was=fam;for(let t=0;t<30;t++){likeSet();if(alike(was,fam)<.6)break;mixSeed=Math.floor(Math.random()*2**31)}}   /* Like colors: each new swarm moves to another colour family */
-  draw()};
+  draw();syncPrev()};
+S('swPrev').onclick=()=>{let i=swPrevStack.length-1;while(i>=0&&swPrevStack[i].f!==favSw)i--;if(i<0)return;const p=swPrevStack.splice(i,1)[0];layoutSeed=p.l;mixSeed=p.m;draw();syncPrev()};
 window.swarmOpen=fav=>{const sw=favSw!==!!fav;favSw=!!fav;S('swarmV').classList.toggle('fav',favSw);S('swTitle').textContent=favSw?'♡ Swarm favorites':'Swarm';S('swClose').textContent=favSw?'Back to favorites':'Back to spirits';S('swMsg').textContent='';S('swarmV').scrollTop=0;
-  renderShow();syncOpts();if(!layoutSeed||sw)fresh();else draw()};
+  renderShow();syncOpts();syncPrev();if(!layoutSeed||sw)fresh();else draw()};
 /* each new swarm costs 1 spirit (opening Swarm still shows one for free) */
 const paidFresh=()=>{if(favSw||window.spendSpirits(1)){fresh();return}   /* the favorites swarm is free: it only reshuffles spirits you already picked */const b=S('swGo');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('A new swarm costs 1 spirit. Make more spirits to fill up.')};
 S('swGo').onclick=paidFresh;
