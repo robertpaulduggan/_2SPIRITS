@@ -376,6 +376,8 @@ html.arclock #arcBtn{cursor:default;opacity:.92}
 .top h1 .top-lm{display:block;width:100%;aspect-ratio:3556/647;background:var(--acc);-webkit-mask:url(logo-plain.png) center/contain no-repeat;mask:url(logo-plain.png) center/contain no-repeat}
 .top p{margin:0;color:var(--mute)}
 .lab{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 16px 28px}
+/* laptop and desktop (wide screens only; phones keep the stacked layout): spirit on the left, buttons and shelf in a column on the right */
+@media(min-width:1000px){main.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;row-gap:14px;align-items:start;max-width:1200px;margin:0 auto;padding:16px 24px 32px}main.lab>.work{grid-column:1;grid-row:1/span 12;position:sticky;top:16px}main.lab>.btns,main.lab>.swarmb,main.lab>.swnote,main.lab>.shelf,main.lab>#wallMain{grid-column:2;width:100%}main.lab>.btns{display:flex;flex-direction:column;align-items:stretch;gap:10px}main.lab>.btns>*{width:100%;flex:none!important}}
 .work{display:flex;justify-content:center;align-items:flex-start;gap:28px}
 .doc{display:flex;flex-direction:column;align-items:flex-start}
 .tab{display:inline-flex;align-items:center;gap:8px;background:#3a3a3a;color:#e8e8e8;font-size:12px;padding:6px 10px 6px 12px;border-radius:4px 4px 0 0;margin-bottom:12px;max-width:var(--w);white-space:nowrap;overflow:hidden}
