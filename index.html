@@ -791,6 +791,9 @@ html.swlock .swarmb .price,html.swlock #favSwarm .price{display:inline-flex}
 .gstop[aria-pressed=true]{background:#fff;outline:3px solid #ff2d95;outline-offset:1px}
 .grow[data-on="0"] .gstop{display:none}
 /* showroom in Swarm favorites */
+.shrm{display:block;margin:8px auto;min-height:40px;padding:0 12px;border:3px solid #ff2d95;background:#fff;color:#ff2d95;font:800 14px Arial,Helvetica,sans-serif;cursor:pointer}
+.shrm:hover{background:#ff2d95;color:#fff}
+.shrm[hidden]{display:none}
 .swshow{border:3px solid #ff2d95;background:#fff;padding:10px}.swshow[hidden]{display:none}
 .swshow h3{margin:0 0 4px;font:800 16px Arial,Helvetica,sans-serif;color:#ff2d95;text-align:center}
 .swshow .shnote{margin:0 0 8px;font:700 13px Arial,Helvetica,sans-serif;color:#d0106f;text-align:center}
@@ -1629,12 +1632,20 @@ const lessBasic=a=>{const r=a.filter(c=>!isBasic(c));return r.length>=10?r.conca
 let regOff=new Set();
 const regPool=()=>lessBasic(mine.slice()).slice(-50);
 const source=()=>{if(!favSw){const p=regPool(),on=p.filter(c=>!regOff.has(c.seed));return on.length?on:p}const all=favs.map(f=>f.ch);if(!showOpen())return all;const on=all.filter(c=>!showOff.has(c.seed));return on.length?on:all};
+/* the spirits left out of the swarm can also be taken off the favorites */
+const removeLeftOut=()=>{const gone=favs.filter(f=>showOff.has(f.ch.seed)).length;if(!gone)return;
+  if(!confirm(`Remove ${gone} left-out spirit${gone>1?'s':''} from your favorites?`))return;
+  for(let i=favs.length-1;i>=0;i--)if(showOff.has(favs[i].ch.seed))favs.splice(i,1);
+  showOff=new Set();try{localStorage.setItem('2s-showoff','[]')}catch(e){}
+  saveFavs();try{drawShelf()}catch(e){}syncHeart();renderShow();draw()};
 const renderShow=()=>{const box=S('swShow');if(!box)return;box.hidden=false;
   if(!favSw){const g=S('shGrid'),p=regPool();box.classList.remove('locked');box.querySelector('h3').textContent='Pick spirits';S('shNote').textContent=p.length?'Tap a spirit to take it out of the swarm or put it back.':'Make some spirits first.';g.textContent='';
     for(const c of p){const b=document.createElement('button');b.type='button';const on=!regOff.has(c.seed);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'In the swarm: ':'Left out: ')+nameOf(c.seed));
       const k=document.createElement('canvas');k.width=k.height=120;try{const sp=sprite(c,160);k.getContext('2d').drawImage(sp,0,0,120,120)}catch(e){}b.append(k);
       b.onclick=()=>{if(regOff.has(c.seed))regOff.delete(c.seed);else regOff.add(c.seed);b.setAttribute('aria-pressed',!regOff.has(c.seed));draw()};g.append(b)}return}
   box.querySelector('h3').textContent='♡ Showroom';const g=S('shGrid'),open=showOpen();box.classList.toggle('locked',!open);
+  let rm=S('shRm');if(!rm){rm=document.createElement('button');rm.id='shRm';rm.type='button';rm.className='shrm';rm.onclick=removeLeftOut;box.insertBefore(rm,g)}
+  rm.textContent='Remove left-out spirits from favorites';rm.hidden=!open||!favs.some(f=>showOff.has(f.ch.seed));
   S('shNote').textContent=open?'Tap a spirit to take it out of the swarm or put it back.':`The showroom opens at 15 favorites. You have ${favs.length}.`;g.textContent='';if(!open)return;
   for(const f of favs){const b=document.createElement('button');b.type='button';const on=!showOff.has(f.ch.seed);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'In the swarm: ':'Left out: ')+nameOf(f.ch.seed));
     const im=new Image();im.src=f.run;im.alt='';b.append(im);b.onclick=()=>{if(showOff.has(f.ch.seed))showOff.delete(f.ch.seed);else showOff.add(f.ch.seed);try{localStorage.setItem('2s-showoff',JSON.stringify([...showOff]))}catch(e){}renderShow();draw()};g.append(b)}};
