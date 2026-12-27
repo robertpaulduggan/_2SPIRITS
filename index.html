@@ -1544,7 +1544,7 @@ function showSheet(blob,fn){if(sheetURL)URL.revokeObjectURL(sheetURL);sheetURL=U
   /* the phrases come out in a shuffled order: every phrase shows once before any repeats, and the same one never shows twice in a row */
   let _sheetDeck=[],_sheetLast='';
   function nextSheetLine(){if(!_sheetDeck.length){_sheetDeck=SHEET_LINES.slice();for(let i=_sheetDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[_sheetDeck[i],_sheetDeck[j]]=[_sheetDeck[j],_sheetDeck[i]]}if(_sheetDeck[0]===_sheetLast&&_sheetDeck.length>1)_sheetDeck.push(_sheetDeck.shift())}const v=_sheetDeck.shift();_sheetLast=v;return v}
-  {const sn=$('sheetName');sn.textContent='“'+nextSheetLine()+'”';sn.style.cssText="font:400 26px 'Brush Script MT','Snell Roundhand',cursive;color:#ff2d95;-webkit-text-stroke:.3px #ff2d95"}
+  {const sn=$('sheetName');sn.textContent='“'+nextSheetLine()+'”';sn.style.cssText="font:400 19px 'Brush Script MT','Snell Roundhand',cursive;color:#ff2d95;-webkit-text-stroke:.3px #ff2d95;text-align:center;width:100%"}
   $('sheet').hidden=false;$('sheetClose').focus()}
 $('sheetClose').onclick=()=>{$('sheet').hidden=true};
 
