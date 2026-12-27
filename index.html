@@ -1352,6 +1352,12 @@ async function saveGrid(mode){const pool=favMode?favList():hist;if(!pool.length)
   const blob=await new Promise(res=>out.toBlob(res,'image/png')),fn=`_v20-${favMode?'favorites':'spirits'}-${N}x${N}${mode==='clear'?'-no-backdrop':mode==='bd'?'-backdrops':''}.png`;
   await saveOut(blob,fn,msg)}
 $('dlGrid').onclick=()=>{dlClose();saveGrid('white')};$('dlGridT').onclick=()=>{dlClose();saveGrid('clear')};$('dlGridB').onclick=()=>{dlClose();saveGrid('bd')};
+/* press and hold the grid download button to save the grid straight away (the same picture as the white grid option; no menu) */
+{const dm=$('dlMenu');let hT=0,held=false;const stop=()=>clearTimeout(hT);dm.style.webkitTouchCallout='none';dm.style.userSelect='none';
+  dm.addEventListener('pointerdown',()=>{held=false;stop();hT=setTimeout(()=>{held=true;dlClose();saveGrid('white')},550)});
+  dm.addEventListener('pointerup',stop);dm.addEventListener('pointercancel',stop);dm.addEventListener('pointerleave',stop);
+  dm.addEventListener('contextmenu',e=>{e.preventDefault();dlClose();saveGrid('white')});
+  const oc=dm.onclick;dm.onclick=e=>{if(held){held=false;e.stopPropagation();return}oc(e)}}
 /* fit a sprite to its own outline so nothing is cut off, then centre it in a square */
 const fitC=mkC(600,600),fitX=fitC.getContext('2d',{willReadFrequently:true});
 function fitBox(ch){render(fitX,600,ch,true);const d=fitX.getImageData(0,0,600,600).data;let x0=600,y0=600,x1=-1,y1=-1;
