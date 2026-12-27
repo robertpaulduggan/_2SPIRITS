@@ -1707,8 +1707,10 @@ const plan=(W,H)=>{const r=rng(layoutSeed),dens=S('swDe').value/100,spread=(S('s
   for(let i=0;i<cnt;i++)items[i]=Math.max(W*.14,Math.min(W*.8,items[i]*k));
   for(let i=0;i<cnt;i++)if(r()<.08)items[i]=W*(.06+r()*.04);   /* tiny ones: rare */
   items.sort((a,b)=>b-a);
+  /* like colors: when a colour family is too full, small extra spirits (repeats allowed) fill the gaps so the count stays the same */
+  const topUp=likeAmt()>0,extraN=topUp?cnt:0;for(let i=0;i<extraN;i++)items.push(W*(.1+r()*.05));
   const pool=[...M],placed=[];let edgeN=Math.floor(r()*4);
-  for(let i=0;i<cnt;i++){const ch=pool.splice(Math.floor(r()*pool.length),1)[0]||M[0],img=sprite(ch,160);let s=items[i],done=false;const floor=Math.min(s,W*.1)*.8;
+  for(let i=0;i<cnt+extraN;i++){if(i>=cnt&&placed.length>=cnt*(mir?2:1))break;const ch=pool.splice(Math.floor(r()*pool.length),1)[0]||M[0],img=sprite(ch,160);let s=items[i],done=false;const floor=Math.min(s,W*.1)*.8;
     while(!done&&s>=floor){const nC=Math.max(3,Math.round(s/cell)),flip=r()<.2;
       const edge=!seam&&i>0&&(i%3===1||i<5)?edgeN++:-1;
       for(let t=0;t<220&&!done;t++){const rot=Math.round((r()*2-1)*7)*.02,m=maskOf(img,ch.seed,rot),cs=cellsOf(m,nC,flip,gap);   /* a slight turn, up to about 8 degrees */
