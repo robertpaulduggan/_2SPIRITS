@@ -1159,7 +1159,8 @@ function render(c,W,ch,clear,rec){
   if(C){L.push({k:'blush',name:'Blush',img:C.img});const cy=eyY+es*(LE?.55:.85);   /* little-eyed spirits: blush sits higher, closer to the small eyes */
     if(C.kind==='pair')dp('blush',C.img,W/2,cy,span*1.2*j(.08),0,false);
     else{const s=es*.85;dp('blush',C.img,W/2-gap-es*.15,cy,s,0,false);dp('blush',C.img2||C.img,W/2+gap+es*.15,cy,s,0,!C.img2)}}
-  const E1=(ch.ast||ch.nw)?null:get('eyes');
+  const E1=(ch.ast||ch.nw||ch.nw2)?null:get('eyes');
+  if(ch.nw2&&!ch.nohead){const im=NEW_E2[(ch.nw2-1)%NEW_E2.length];if(im.complete&&im.naturalWidth)dp('eyes',im,W/2,eyY,span*.9,0,false)}
   if(ch.nw&&!ch.nohead){const es2=span*.9;if(ch.nw%2===0){const im=NEW_E.p[ch.nw%NEW_E.p.length];if(im.complete&&im.naturalWidth)dp('eyes',im,W/2,eyY,es2,0,false)}else{const a=NEW_E.L,b=NEW_E.R;if(a.complete&&a.naturalWidth&&b.complete)dp('eyes',a,W/2-gap,eyY,es,0,false,true),dp('eyes',b,W/2+gap,eyY,es,0,false,true)}}
   if(ch.ast&&!ch.nohead){const im=(ch.ast===2?AST.p:AST.s)[ch.astc||0];if(im.complete&&im.naturalWidth){L.push({k:'eyes',name:(ch.ast===2?'Asterisk eyes ':'Asterisk eye ')+AST_COLS[ch.astc||0],img:im});const aw=ch.ast===2?span*1.1:span*.8;dp('eyes',im,W/2,eyY,aw,0,false);/* rare double: a normal eye sits in the middle of the asterisk's centre dot (about 1 in 3 asterisk spirits) */if(ch.astIn>=0){const pool=eyePool();if(pool.length){const ie=pool[ch.astIn%pool.length],ew=aw*(ch.ast===2?.2:.26),cs=ch.ast===2?[W/2-aw*.25,W/2+aw*.25]:[W/2];cs.forEach(x=>dp('eyes',ie,x,eyY,ew,0,false))}}}}
   if(E1&&ch.v>=2){const q=rng(ch.seed^0x5eed1e),side=(e,s)=>e.kind==='lr'?(s?e.img2:e.img):e.kind==='pair'?(e.L?(s?e.R:e.L):null):e.img,
@@ -1244,8 +1245,10 @@ const rnd=n=>Math.floor(Math.random()*n);
 const AST_COLS=['black','white','red','green'],AST={s:[],p:[]};AST_COLS.forEach((c,i)=>{AST.s[i]=new Image();AST.s[i].src='parts/asterisk/asterisk-eye-'+c+'.png';AST.p[i]=new Image();AST.p[i].src='parts/asterisk/asterisk-eyes-pair-'+c+'.png'});
 /* Dec 27 eyes and eyebrows: a rare set for new spirits only (kept out of the sorted lists so saved spirits keep their parts) */
 const NEW_E={p:[0,1,2,3,4,5,6,7].map(i=>{const m=new Image();m.src='parts/new-eyes/pair'+i+'.webp';return m}),L:Object.assign(new Image(),{src:'parts/new-eyes/lr-L.webp'}),R:Object.assign(new Image(),{src:'parts/new-eyes/lr-R.webp'})};
+/* Dec 27 second eye set (five pairs): a rare roll for new spirits only, kept apart from the eye list so saved spirits keep their parts */
+const NEW_E2=[1,2,3,4,5].map(i=>{const m=new Image();m.src='parts/new-eyes2/eyes-'+i+'.webp';return m});
 const NEW_B={p:[0,1,2].map(i=>{const m=new Image();m.src='parts/new-brows/pair'+i+'.webp';return m}),L:Object.assign(new Image(),{src:'parts/new-brows/lr-L.webp'}),R:Object.assign(new Image(),{src:'parts/new-brows/lr-R.webp'})};
-function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:19,nw:rnd(10)===0?1+rnd(999):0,ast:0,  /* asterisk eyes off: not Paul's original art. Saved spirits keep theirs */astc:rnd(4),astIn:rnd(3)===0?rnd(999):-1};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95';else if(fc.contains('fbskye'))ch.glow='#1fd3ff'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
+function fresh(){const ch={seed:rnd(2**31),eyes2:rnd(999),v:19,nw:rnd(10)===0?1+rnd(999):0,nw2:rnd(25)===0?1+rnd(5):0,ast:0,  /* asterisk eyes off: not Paul's original art. Saved spirits keep theirs */astc:rnd(4),astIn:rnd(3)===0?rnd(999):-1};{const fc=document.documentElement.classList;if(fc.contains('fble'))ch.glow='#b8ff3a';else if(fc.contains('fbpe'))ch.glow='#ff2d95';else if(fc.contains('fbskye'))ch.glow='#1fd3ff'}for(const k in KIT){const n=KIT[k].length;let v=rnd(Math.max(1,n));if(cur&&n>1&&v===cur[k])v=(v+1)%n;ch[k]=v}
   /* spread the heads out: no head more than 3 times in any run of 25, and skip heads seen in the last 10 when possible */
   const n=KIT.heads.length;if(n>1){const last=hist.slice(-24).map(h=>h.ch.heads%n),cnt=i=>last.filter(x=>x===i).length,rec=new Set(last.slice(-10));
     let ok=[...Array(n).keys()].filter(i=>cnt(i)<3&&!rec.has(i)&&!(cur&&cur.heads%n===i));if(!ok.length)ok=[...Array(n).keys()].filter(i=>cnt(i)<3);
