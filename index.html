@@ -1131,7 +1131,6 @@ function render(c,W,ch,clear,rec){
   if(ch.flat&&!HID.has('heads')){L.push({k:'heads',name:'Colour',img:null});c.fillStyle=ch.flat;const fs=W*.74;c.fillRect(W/2-fs/2,W*.53-fs/2,fs,fs);if(ch.stk){c.strokeStyle=ch.stk;c.lineWidth=W*.03;c.lineJoin='round';c.strokeRect(W/2-fs/2,W*.53-fs/2,fs,fs)}}   /* a colour square the size of a head, not the whole box */
   if(ch.nohead&&!ch.flat&&!BD&&ch._bd&&!ch.bdoff){L.push({k:'backdrop',name:'Backdrop',img:ch._bd.swatch});if(!HID.has('backdrop'))drawBackdrop(c,W,ch._bd)}
   const Hd=ch.nohead?{img:{width:1,height:1}}:ch.eyehead!=null&&eyeSides().length?{img:eyeSides()[ch.eyehead%eyeSides().length],name:'eye head'}:get('heads');if(!Hd){LIME=false;if(rec)LAYERS=L;return}
-  const SPK=!ch.nohead&&/speaker head/i.test(Hd.name||'');if(SPK){c.save();c.translate(W*.029,-W*.04)}   /* the speaker head sits a little low and left in its box: move the whole spirit so it is centred */
   const head=Hd.img,hs=Math.min(W*o.headSize/head.width,W*o.headSize/head.height)*j(.05)*(ch.flat?.84:ch.nohead?1.06:1)   /* headless: the whole square is the head, so the face fills it */,hw=head.width*hs,hh=head.height*hs,hy=W*(ch.flat?.545:ch.nohead?.55:.52)-hh/2;
   c.save();if(mac){const f=mProbe?[.4,.5,.5]:macroFit(ch);c.translate(W/2,W/2);c.scale(f[0],f[0]);c.translate(-f[1]*W,-f[2]*W)}
   const E=/music note/.test(Hd.name||'')||(/moon/i.test(Hd.name||'')&&(ch.seed>>>11)%20!==0)?null:get('ears');   /* moons: ears only about 1 in 20 */   /* no ears or horns on music notes */
@@ -1197,7 +1196,6 @@ function render(c,W,ch,clear,rec){
     my=Math.max(my,eyY+es*.55+mh*.5);my=Math.min(my,hy+hh*.9-mh*.5)}if(DF&&ch.v>=9){mw=Math.min(Math.max(mw,hw*.34),hw*.46);my=hy+hh*.672}   /* drawn-face heads: the mouth sits right over the drawn mouth and covers it */
     dp('mouths',M.img,W/2,my,mw,0,false)}
   c.restore();c.restore();LIME=false;
-  if(SPK)c.restore();
   if(rec)LAYERS=L;
 }
 
