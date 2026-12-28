@@ -235,6 +235,10 @@ html.t4 .top h1 .top-lm,html.t4 .top-lm{background:linear-gradient(180deg,#e9fbf
 
 @keyframes dia{from{background-position:0 0}to{background-position:260% 0}}
 .lvlup.t4{background-image:linear-gradient(180deg,#e9fbff 0%,#ffffff 14%,#c6efff 30%,#7fcdf0 46%,#4fa9d8 56%,#9fe0fa 70%,#ffffff 84%,#b4e6fa 100%)}
+/* gold embossed fairy boy (unlocked by the Venmo support link): bright yellow glow on the spirit */
+html.fbgv #cv{filter:drop-shadow(0 0 6px #fff200) drop-shadow(0 0 14px #ffe600) drop-shadow(0 0 26px rgba(255,230,0,.8))}
+html.fbgv .purse .fmark,.fbc.fbgv .fmark{background:linear-gradient(180deg,#fff6c4 0%,#f3cf5a 28%,#c8961c 52%,#8f6409 60%,#d9ad3c 78%,#fbe7a0 100%)}
+html.fbgg .purse .fmark,.fbc.fbgg .fmark{background:linear-gradient(180deg,#fffde0 0%,#ffe24a 30%,#e6b800 55%,#fff176 80%,#fffde0 100%)}
 /* logo room: pick any logo you've unlocked */
 .top h1 .top-lm.pick{cursor:pointer}
 .lroom{position:fixed;inset:0;z-index:30;background:#141414 repeating-conic-gradient(#2c2c2c 0 25%,#141414 0 50%) 0 0/42px 42px;overflow:auto;padding:18px max(3vw,16px) 32px;font-family:Arial,Helvetica,sans-serif}
@@ -318,6 +322,7 @@ html.t1 .arch h2.ah .lmb,html.t2 .arch h2.ah .lmb,html.t3 .arch h2.ah .lmb,html.
 .swopt:hover{background:#000;color:#fff}
 .swfmt{display:flex;border:3px solid #000}.swfmt button{flex:1;min-height:42px;border:0;background:#fff;color:#000;font:800 14px Arial,Helvetica,sans-serif;cursor:pointer}
 .swfmt button[aria-pressed=true]{background:#000;color:#fff}
+.swgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:start}.swgrid2 .swrow{min-width:0}
 .swrow{display:flex;flex-wrap:wrap;justify-content:flex-start;text-align:left;align-items:center;gap:0 6px;margin:-4px 0;font:700 14px Arial,Helvetica,sans-serif}.swrow input{width:100%;margin:0;accent-color:#ff2d95}.swrow b{margin-left:auto}
 .swtog{display:flex;align-items:center;gap:10px;font:700 14px Arial,Helvetica,sans-serif}.swtog input[type=checkbox]{width:20px;height:20px;accent-color:#ff2d95}
 .swtog input[type=color]{width:44px;height:30px;border:2px solid #000;padding:0;background:#fff}
@@ -1004,12 +1009,14 @@ html.fbwh .purse .fmw{filter:drop-shadow(-1.5px 0 0 #000) drop-shadow(1.5px 0 0 
       <button class="go" id="swGo">New swarm <span class="gocost"><i class="fmark cost"></i>1</span></button>
       <button class="go swprev" id="swPrev" type="button" hidden>← Previous swarm</button>
       <button class="swopt" id="swRe">Rearrange same spirits</button>
-      <div class="swfmt" role="group" aria-label="Shape"><button data-f="45" aria-pressed="true">4 : 5</button><button data-f="912" aria-pressed="false">9 : 12</button><button data-f="32" aria-pressed="false">3 : 2</button><button data-f="11" aria-pressed="false">Square</button></div>
+      <div class="swfmt" role="group" aria-label="Shape"><button data-f="45" aria-pressed="true">4 : 5</button><button data-f="912" aria-pressed="false">9 : 12</button><button data-f="32" aria-pressed="false">3 : 2</button><button data-f="11" aria-pressed="false">Square</button><button data-f="916" aria-pressed="false">Story 9 : 16</button></div>
+      <div class="swgrid2">
       <label class="swrow"><span id="swNL">How many spirits</span> <b id="swNV"></b><input type="range" id="swN" min="30" max="300" value="150" autocomplete="off"></label>
       <label class="swrow"><span>Size range</span> <b class="sw10" id="swSpV">6</b><input type="range" id="swSp" min="1" max="10" step="1" value="6" autocomplete="off"></label>
       <label class="swrow"><span>Spacing</span> <b class="sw10" id="swGpV">1</b><input type="range" id="swGp" min="1" max="5" step="1" value="1" autocomplete="off"></label>
-      <label class="swrow sw-off"><span>Density</span><input type="range" id="swDe" min="20" max="100" value="62"></label>
       <label class="swrow"><span>Like colors</span> <b class="sw10" id="swLkV">1</b><input type="range" id="swLk" min="1" max="10" step="1" value="1" autocomplete="off"></label>
+      </div>
+      <label class="swrow sw-off"><span>Density</span><input type="range" id="swDe" min="20" max="100" value="62"></label>
       <label class="swtog"><input type="checkbox" id="swEy" checked> Floating eyes between spirits</label>
             <label class="swtog sw-off"><input type="checkbox" id="swMi"> Mirror left and right</label>
       <label class="swtog sw-off"><input type="checkbox" id="swSe"> Seamless tile (edges wrap)</label>
@@ -1192,7 +1199,7 @@ function render(c,W,ch,clear,rec){
       const R=E2.kind==='lr'?E2.img2:E2.img;L.push({k:'eyes',name:E2===E1?'Eyes':'Eyes, mismatched',img:E1.img,img2:R});
       dp('eyes',E1.img,W/2-gap,eyY-eyeLift(ch,E1.img,es,true),es,0,false,true);dp('eyes',R,W/2+gap,eyY-eyeLift(ch,R,es,true),es,0,false,true)}}
   const B=ch.nw?null:get('brows');
-  if(ch.nw&&!ch.nohead){const by=eyY-hh*o.browY;if(ch.nw%2===0){const im=NEW_B.p[ch.nw%NEW_B.p.length];if(im.complete&&im.naturalWidth)dp('brows',im,W/2,by,span*o.browSize,0,false)}else{const a=NEW_B.L,b=NEW_B.R;if(a.complete&&a.naturalWidth){const s2=es*o.browSize*1.1;dp('brows',a,W/2-gap,by,s2,0,false);dp('brows',b,W/2+gap,by,s2,0,false)}}}
+  if(ch.nw&&!ch.nohead){const pi=ch.nw%NEW_B.p.length;const by=eyY-hh*(o.browY+(ch.nw%2===0&&pi===1?.14:0));if(ch.nw%2===0){const im=NEW_B.p[pi];if(im.complete&&im.naturalWidth)dp('brows',im,W/2,by,span*o.browSize,0,false)}else{const a=NEW_B.L,b=NEW_B.R;if(a.complete&&a.naturalWidth){const s2=es*o.browSize*1.1;dp('brows',a,W/2-gap,by,s2,0,false);dp('brows',b,W/2+gap,by,s2,0,false)}}}
   if(B){L.push({k:'brows',name:'Eyebrows',img:B.img});const by=eyY-hh*(o.browY+jp(.02));if(B.kind==='pair')dp('brows',B.img,W/2,by,span*o.browSize*j(.08),0,false);
     else{const s=es*o.browSize*1.1;dp('brows',B.img,W/2-gap,by,s,0,false);dp('brows',B.img2||B.img,W/2+gap,by,s,0,!B.img2)}}
   const v6=ch.v>=6&&!mac;   /* v6: nose and mouth sit below the eyes and stay smaller than them, so nothing piles on top of the eyes */
@@ -1321,7 +1328,7 @@ function palette(ch){render(pcx,160,ch,true);const d=pcx.getImageData(0,0,160,16
 function nameColors(ch){if(!ch.pal){const[p1,p2,p3]=palette(ch),pick=rng(ch.seed^0x51ed)()*3|0;ch.pal=[p1,p2,['#000','#fff',p3][pick]]}return ch.pal}
 function tintName(ch,n=$('name')){const[p1,p2,bc]=nameColors(ch);n.style.background=p1;n.style.color=p2;n.style.borderColor=bc}
 let fadeT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)');
-function show(ch,fade){cur=ch;syncBack();
+function show(ch,fade){cur=ch;try{syncHeart()}catch(e){}syncBack();
   /* load the new backdrop while the old spirit fades out, so spirit and backdrop fade in together */
   const need=[];if(hBD&&ch.bdi!=null&&hBD.i!==ch.bdi)need.push(bdFor(ch.bdi,ch).then(b=>{if(cur===ch&&hBD)hBD=b}));
   if(ch.nohead&&!ch.flat&&!ch._bd&&!ch.bdoff)need.push(bdFor(bdIndexOf(ch),ch).then(b=>{ch._bd=b}));
@@ -1646,7 +1653,7 @@ setTimeout(reveal,6000);
 (()=>{
 const S=id=>document.getElementById(id),cv=S('swCv'),ctx=cv.getContext('2d');
 let fmt='45',layoutSeed=0,mixSeed=0,ready=false;const cache=new Map();
-const dims=W=>[W,Math.round(W*(fmt==='912'?4/3:fmt==='45'?5/4:fmt==='32'?2/3:1))];   /* 3:2 is landscape, the size SAN SAN GEAR asked for */
+const dims=W=>[W,Math.round(W*(fmt==='912'?4/3:fmt==='916'?16/9:fmt==='45'?5/4:fmt==='32'?2/3:1))];   /* Story is 9:16 (Instagram story, 1080 x 1920) */   /* 3:2 is landscape, the size SAN SAN GEAR asked for */
 const spiritFor=r=>{const ch={seed:Math.floor(r()*2**31),eyes2:Math.floor(r()*999),v:2};for(const k in KIT)ch[k]=Math.floor(r()*Math.max(1,KIT[k].length));return ch};
 /* the swarm only uses spirits this visitor made (their last 50), 25 to 50 of them, or all of them if fewer */
 let favSw=false;   /* true when the swarm was opened from Favorites: same controls, only favorited spirits */
@@ -1663,7 +1670,7 @@ const source=()=>{if(!favSw){const p=regPool(),on=p.filter(c=>!regOff.has(c.seed
 /* the spirits left out of the swarm can also be taken off the favorites */
 const removeLeftOut=()=>{const gone=favs.filter(f=>showOff.has(f.ch.seed)).length;if(!gone)return;
   if(!confirm(`Remove ${gone} left-out spirit${gone>1?'s':''} from your favorites?`))return;
-  for(let i=favs.length-1;i>=0;i--)if(showOff.has(favs[i].ch.seed))favs.splice(i,1);
+  for(let i=favs.length-1;i>=0;i--)if(showOff.has(favs[i].ch.seed))unpostFav(favs.splice(i,1)[0]);
   showOff=new Set();try{localStorage.setItem('2s-showoff','[]')}catch(e){}
   saveFavs();try{drawShelf()}catch(e){}syncHeart();renderShow();draw()};
 const renderShow=()=>{const box=S('swShow');if(!box)return;box.hidden=false;
@@ -1778,6 +1785,7 @@ const planAll=()=>{const pool=likeSet(),want=+S('swN').value,h=dims(1000)[1]/100
           if(edge){const q=(i>>1)%4;if(q===0)cy=0;else if(q===1)cx=G-nC;else if(q===2)cy=R-nC;else cx=0}
           if(i<edgeFrom&&placed.some(p=>Math.hypot(p.cx-cx-nC/2,p.cy-cy-nC/2)<G*.3))continue;   /* heroes spread out */
           if(mates.some(m=>Math.hypot(m[0]-cx-nC/2,m[1]-cy-nC/2)<far))continue;
+          if(edge&&placed.some(p=>p.n<=nC*1.5&&Math.hypot(p.cx-cx-nC/2,p.cy-cy-nC/2)<G*.14))continue;   /* small edge spirits spread out instead of bunching into one corner */
           if(fits(cs,cx,cy))hit=[cx,cy]}
         if(hit){const[cx,cy]=hit;put(cs,cx,cy,placed.length+1);const X=cx+nC/2,Y=cy+nC/2;mates.push([X,Y,flip]);rank.set(ch,r());placed.push({cx:X,cy:Y,px:cx,py:cy,n:nC,n0:nC,cs,ch,flip,rot});return}}}});
   /* then everyone grows, drifting a little into open space, until they meet their neighbours */
@@ -1945,6 +1953,8 @@ function favTot(){const t=$('favTotal');if(t)t.innerHTML='Total favorited: <b>'+
 function saveFavs(){ls.set('2s-favs',JSON.stringify(favs.map(f=>chData(f.ch))));favTot()}
 function syncHeart(){const on=!!cur&&favs.some(f=>f.ch===cur||f.ch.seed===cur.seed);$('favh').setAttribute('aria-pressed',on);$('favh').setAttribute('aria-label',on?'Remove from favorites':'Save to favorites');const fb=$('favBtn');fb.setAttribute('aria-pressed',on);fb.setAttribute('aria-label',on?'Remove from favorites':'Save to favorites');fb.title=on?'Remove from favorites':'Favorite'}
 function drawShelf(){favTot();const r=$('shelfRow');r.textContent='';favs.slice().reverse().forEach(f=>{const b=document.createElement('button');b.setAttribute('aria-label',nameOf(f.ch.seed));const im=document.createElement('img');im.src=f.run;im.alt='';b.append(im);b.onclick=()=>{show(f.ch,true);setTimeout(syncHeart,200)};r.append(b)});$('shint').hidden=!(favOn&&!favs.length);$('favOpen').hidden=!(favOn&&favs.length>=3);$('shelf').classList.toggle('open',favOn)}
+/* un-favoriting a spirit also takes it off the signed-in person's Public wall post, so their profile no longer shows it as a favorite */
+function unpostFav(f){try{if(f&&f.ch&&window.__wall&&window.__wall.signed())window.__wall.unpost(f.ch.seed).catch(()=>{})}catch(e){}}
 function addFav(ch){if(!ch||favs.some(f=>f.ch.seed===ch.seed))return;favs.push({ch,run:favThumb(ch)});saveFavs()}
 function savedPng(ch){if(!ch)return;if(!favOn)favUnlock(true,ch)}   /* the first saved PNG becomes the first favorite and unlocks the heart; later saves don't favorite */
 function favUnlock(first,ch=cur){if(favOn)return;favOn=true;document.documentElement.classList.add('favon');ls.set('2s-favon','1');
@@ -1952,17 +1962,17 @@ function favUnlock(first,ch=cur){if(favOn)return;favOn=true;document.documentEle
   syncHeart();drawShelf();
   if(first){const tg=document.createElement('span');tg.className='favtag';tg.textContent='♡ Favorites unlocked!';$('shelf').append(tg);setTimeout(()=>{tg.classList.add('gone');setTimeout(()=>tg.remove(),450)},3200)}}
 $('favh').addEventListener('click',e=>{e.stopPropagation();if(!cur||!favOn)return;const i=favs.findIndex(f=>f.ch===cur||f.ch.seed===cur.seed);
-  if(i>=0)favs.splice(i,1);else favs.push({ch:cur,run:favThumb(cur)});
+  if(i>=0)unpostFav(favs.splice(i,1)[0]);else favs.push({ch:cur,run:favThumb(cur)});
   const b=$('favh');b.classList.remove('pop','unlock');void b.offsetWidth;b.classList.add('pop');saveFavs();syncHeart();drawShelf()});
 ['pointerdown','pointerup'].forEach(ev=>$('favh').addEventListener(ev,e=>e.stopPropagation()));
 $('favBtn').addEventListener('click',()=>{if(!cur)return;if(!favOn)favUnlock(false);
-  const i=favs.findIndex(f=>f.ch===cur||f.ch.seed===cur.seed);if(i>=0){favs.splice(i,1);saveFavs()}else addFav(cur);
+  const i=favs.findIndex(f=>f.ch===cur||f.ch.seed===cur.seed);if(i>=0){unpostFav(favs.splice(i,1)[0]);saveFavs()}else addFav(cur);
   const b=$('favBtn');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');syncHeart();drawShelf()});
 $('save').addEventListener('click',()=>{const c=cur;if(c)setTimeout(()=>savedPng(c),400)});
 ['vSaveAll'].forEach(id=>$(id).addEventListener('click',()=>{const c=vch;if(c)setTimeout(()=>{savedPng(c);syncVFav()},400)}));
 $('favOpen').onclick=()=>{setFavMode(true);openArc()};
 function syncVFav(){const on=!!vch&&favs.some(f=>f.ch.seed===vch.seed),b=$('vFav');b.setAttribute('aria-pressed',on);b.textContent=on?'♥ Favorited':'♡ Favorite'}
-$('vFav').onclick=()=>{if(!vch||!favOn)return;const i=favs.findIndex(f=>f.ch.seed===vch.seed);if(i>=0){favs.splice(i,1);saveFavs()}else addFav(vch);
+$('vFav').onclick=()=>{if(!vch||!favOn)return;const i=favs.findIndex(f=>f.ch.seed===vch.seed);if(i>=0){unpostFav(favs.splice(i,1)[0]);saveFavs()}else addFav(vch);
   const b=$('vFav');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');syncVFav();syncHeart();drawShelf()};
 {const _o=openView;openView=function(){const r=_o.apply(this,arguments);setTimeout(syncVFav,0);return r}}
 {const _n=next;next=function(){_n.apply(this,arguments);syncHeart()}}
@@ -1982,10 +1992,10 @@ function levelUp(){const hit=TIERS.find(x=>x[0]===made);if(!hit)return;const r=d
   const R=lm.getBoundingClientRect(),p=document.createElement('div');p.className='lvlup '+hit[1];p.textContent='+'+hit[0]+' spirits';p.style.left=(R.left+R.width/2)+'px';p.style.top=(R.bottom+6)+'px';document.body.append(p);setTimeout(()=>p.remove(),2300)}
 
 /* logo room: unlocked logos are remembered on this device; tap the logo to choose one */
-const LOGOS=[['','Classic',0],['t1','Bronze',10],['t2','Silver',25],['t3','Gold',50],['t4','Diamond',100],['t5','Glossy classic',200],['tck','Checkerboard','checker'],['tbk','Black','flips'],['tbg','Glossy black','flips25'],['tbf','Mirror','flips50'],['tbm','Glossy mirror','flips100'],['tpf','Pink mirror','flips200'],['tpm','Metallic pink mirror','flips250'],['twood','Oak wood','wallpost']];
+const LOGOS=[['','Classic',0],['t1','Bronze',10],['t2','Silver',25],['t3','Gold',50],['t4','Diamond',100],['t5','Glossy classic',200],['tck','Checkerboard','checker'],['tbk','Black','flips'],['tbg','Glossy black','flips25'],['tbf','Mirror','flips50'],['tbm','Glossy mirror','flips100'],['tpf','Pink mirror','flips200'],['tpm','Metallic pink mirror','flips250'],['twood','Oak wood','wallpost'],];
 /* secret logos: unlocked by doing something, never explained */
 let SECRET=new Set();try{SECRET=new Set(JSON.parse(localStorage.getItem('2s-secret')||'[]'))}catch(e){}
-const SECRET_HOW={checker:'Found a checkerboard backdrop',flips:'+10 flips award',flips25:'+25 flips award',flips50:'+50 flips award',flips100:'+100 flips award',flips200:'+200 flips award',flips250:'+250 flips award',wallpost:'Posted a spirit to the Public wall'};   /* shown only after it's unlocked */
+const SECRET_HOW={checker:'Found a checkerboard backdrop',flips:'+10 flips award',flips25:'+25 flips award',flips50:'+50 flips award',flips100:'+100 flips award',flips200:'+200 flips award',flips250:'+250 flips award',wallpost:'Posted a spirit to the Public wall',};   /* shown only after it's unlocked */
 const logoOpen=need=>typeof need==='string'?SECRET.has(need):made>=need;
 function unlockSecret(key,k){if(SECRET.has(key))return;SECRET.add(key);try{localStorage.setItem('2s-secret',JSON.stringify([...SECRET]))}catch(e){}
   const lm=document.querySelector('.top-lm');if(!lm||lm.offsetParent===null)return;const R=lm.getBoundingClientRect(),p=document.createElement('div');p.className='lvlup '+k;p.textContent='New logo unlocked';p.style.left=(R.left+R.width/2)+'px';p.style.top=(R.bottom+6)+'px';document.body.append(p);setTimeout(()=>p.remove(),2600)}
@@ -1994,6 +2004,7 @@ let flipN=0;try{flipN=+(localStorage.getItem('2s-flips')||0)}catch(e){}
 function countFlip(n=1){flipN+=n;try{localStorage.setItem('2s-flips',flipN)}catch(e){}if(flipN>=10)unlockSecret('flips','tbk');if(flipN>=25)unlockSecret('flips25','tbg');if(flipN>=50)unlockSecret('flips50','tbf');if(flipN>=100)unlockSecret('flips100','tbm');if(flipN>=200)unlockSecret('flips200','tpf');if(flipN>=250)unlockSecret('flips250','tpm')}
 function checkBdSecret(bi){const e=BDM[bi];if(e&&/^checkerboard/i.test(e.name||''))unlockSecret('checker','tck')}
 let lgBest=0,lgPick=null;try{lgBest=+(localStorage.getItem('2s-lgbest')||0);lgPick=localStorage.getItem('2s-lgpick')}catch(e){}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.support a')){ls.set('2s-fb-fbgv','1');try{drawFairies()}catch(err){}}});
 function applyLogo(k){const r=document.documentElement;r.classList.remove('t1','t2','t3','t4','t5','tck','tbk','tbg','tbf','tbm','tpf','tpm','twood');if(k)r.classList.add(k)}
 function logoPickable(){const lm=document.querySelector('.top h1 .top-lm');if(lm){const on=true;lm.classList.toggle('pick',on);if(on){lm.setAttribute('role','button');lm.setAttribute('tabindex','0');lm.setAttribute('aria-label','_2SPIRITS. Choose your logo')}}}
 if(lgPick!==null)applyLogo(lgPick);logoPickable();
@@ -2026,7 +2037,7 @@ window.spendSpirits=spendSpirits;
 if(ls.get('2s-swbought')){openSwarmLock(false);document.documentElement.classList.remove('nosw')}
 drawPurse();
 /* fairy boy logos: earned from the spirit counter, then kept for good. The pick colours the fairy boy beside the counter */
-const FAIRIES=[['','Classic',0],['fbwh','White',"acct"],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbp','Pink',250],['fbpe','Pink embossed',0,150],['fbsky','Sky',350],['fbskye','Sky embossed',0,400]];   /* a string need = unlocked by making an account */   /* a 4th entry = bought with spirits instead of earned */
+const FAIRIES=[['','Classic',0],['fbwh','White',"acct"],['fbl','Lime',0,25],['fble','Lime embossed',0,50],['fbp','Pink',250],['fbpe','Pink embossed',0,150],['fbsky','Sky',350],['fbskye','Sky embossed',0,400],['fbgv','Gold embossed','venmo'],['fbgg','Gradient gold',0,600]];   /* a string need = unlocked by making an account */   /* a 4th entry = bought with spirits instead of earned */
 const fbOwned=k=>!!ls.get('2s-fb-'+k);
 /* Sky embossed can only be bought once Sky has been earned (350 spirits) */
 const FB_GATE={fbskye:'fbsky'};const gateOk=k=>!FB_GATE[k]||fbBest>=FAIRIES.find(f=>f[0]===FB_GATE[k])[2];
@@ -2040,12 +2051,12 @@ function freeBars(id){const g=document.getElementById(id);if(!g)return;const K='
   if(Array.isArray(seen)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)cards.forEach((b,i)=>{if(!b.classList.contains('locked')&&!seen.includes(String(i))){b.classList.add('freed');b.insertAdjacentHTML('beforeend',lockSvg());setTimeout(()=>b.classList.remove('freed'),2600)}});
   try{localStorage.setItem(K,JSON.stringify([...new Set([...(Array.isArray(seen)?seen:[]),...open])]))}catch(e){}}
 /* what each fairy boy adds to a spirit, shown once it is bought */
-const FBADD={fble:'adds a lime green outer glow',fbpe:'adds a pink outer glow',fbskye:'adds a neon blue outer glow'};
+const FBADD={fble:'adds a lime green outer glow',fbpe:'adds a pink outer glow',fbskye:'adds a neon blue outer glow',fbgv:'adds a bright yellow outer glow'};
 function drawFairies(){const g=$('fbgrid'),pick=ls.get('2s-fbpick')||'';g.textContent='';
   for(const[k,name,need,cost]of FAIRIES){const acct=typeof need==='string',open=(cost||acct)?fbOwned(k):fbBest>=need,b=document.createElement('button');b.className='lgc fbc '+k+(open?'':' locked');b.setAttribute('aria-pressed',open&&k===pick);
     b.innerHTML='<span class="fbw">'+(open?'<i class="fmark"></i>':'')+'</span><span class="lgn"><span></span><small></small></span><div class="ants" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
-    b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=cost?(open?'Bought'+(FBADD[k]?' · '+FBADD[k]:''):(gateOk(k)?'Buy for '+cost+' spirits':'Earn Sky first')):acct?(open?'Unlocked':'Make an account'):need?'+'+need+' spirits award':'The original';
-    const sm=b.querySelector('.lgn small');if(open&&FBADD[k]){const GT={fble:['#5fb300','0 0 3px #b8ff3a,0 0 7px #b8ff3a'],fbpe:['#ff2d95','0 0 3px #ffb3dc,0 0 7px #ff8fcb'],fbskye:['#0a8fd6','0 0 3px #b3f3ff,0 0 7px #1fd3ff']}[k];sm.style.color=GT[0];sm.style.textShadow=GT[1]}   /* the glow text takes the glow's colour */
+    b.querySelector('.lgn span').textContent=open?name:'???';b.querySelector('.lgn small').textContent=k==='fbgv'?(open?'Unlocked'+' · '+FBADD[k]:'Click the Venmo support link'):cost?(open?'Bought'+(FBADD[k]?' · '+FBADD[k]:''):(gateOk(k)?'Buy for '+cost+' spirits':'Earn Sky first')):acct?(open?'Unlocked':'Make an account'):need?'+'+need+' spirits award':'The original';
+    const sm=b.querySelector('.lgn small');if(open&&FBADD[k]){const GT={fble:['#5fb300','0 0 3px #b8ff3a,0 0 7px #b8ff3a'],fbpe:['#ff2d95','0 0 3px #ffb3dc,0 0 7px #ff8fcb'],fbskye:['#0a8fd6','0 0 3px #b3f3ff,0 0 7px #1fd3ff'],fbgv:['#b08900','0 0 3px #fff200,0 0 7px #ffe600']}[k];sm.style.color=GT[0];sm.style.textShadow=GT[1]}   /* the glow text takes the glow's colour */
     if(!open){b.insertAdjacentHTML('beforeend',lockSvg());if(!cost)b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',cost?'Locked fairy boy. Buy for '+cost+' spirits':acct?'Locked fairy boy. Make an account':'Locked fairy boy. Make '+need+' spirits')}else b.setAttribute('aria-label',name+' fairy boy');
     b.onclick=()=>{if(!open){if(!cost)return;if(gateOk(k)&&spendSpirits(cost)){ls.set('2s-fb-'+k,'1');ls.set('2s-fbpick',k);applyFairy(k);drawFairies()}else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}applyFairy(k);ls.set('2s-fbpick',k);g.querySelectorAll('.lgc').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)}freeBars('fbgrid')}
 applyFairy(ls.get('2s-fbpick')||'');fairyAward(false);
@@ -2120,7 +2131,7 @@ function openWall(){$('wallV').hidden=false;checkWoodIface();const g=$('wallGrid
     rows.forEach(row=>{const c=document.createElement('div');c.className='wallcard';const im=document.createElement('img');im.alt='';try{im.src=favThumb(row.recipe)}catch(e){}im.style.cursor='pointer';im.onclick=()=>{$('wallV').hidden=true;openView(row.recipe,false);$('view').classList.add('nolayers');const vp=$('vposted');vp.textContent='Posted '+new Date(row.created_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});vp.hidden=false};c.append(im);
       const cap=document.createElement('p');cap.textContent=(row.recipe.cname?'_v20_'+row.recipe.cname:nameOf(row.recipe.seed))+' · '+row.display;c.append(cap);
       const mine=window.__wall.me()===row.user_id,b=document.createElement('button');b.textContent=mine?'Remove':'Report';
-      b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);else await window.__wall.report(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};c.append(b);
+      b.onclick=async()=>{try{if(mine)await window.__wall.remove(row.id);openWall()}catch(e){$('wallMsg').textContent=e.message}};if(mine)c.append(b);
       const mc=cs.filter(x=>x.wall_id===row.id);
       const tog=document.createElement('button');tog.className='cmtTog';tog.textContent='Comments ('+mc.length+')';
       const box=document.createElement('div');box.className='cmts';box.hidden=true;tog.onclick=()=>{box.hidden=!box.hidden};
@@ -2209,6 +2220,7 @@ window.__wall={
  async addComment(wid,body){const t=await token();if(!t||!ses)throw new Error('Sign in to comment');const r=await fetch(SB+'/rest/v1/wall_comments',{method:'POST',headers:{...H(t),'Prefer':'return=minimal'},body:JSON.stringify({wall_id:wid,user_id:ses.id,body:body})});if(!r.ok)throw new Error('Could not post comment ('+r.status+')')},
  async delComment(id){const t=await token();const r=await fetch(SB+'/rest/v1/wall_comments?id=eq.'+id,{method:'DELETE',headers:{...H(t),'Prefer':'return=minimal'}});if(!r.ok)throw new Error('Could not delete comment')},
  async count(){const t=await token();if(!t||!ses)return 0;const r=await fetch(SB+'/rest/v1/wall?select=id&user_id=eq.'+ses.id,{headers:{...H(t),'Prefer':'count=exact'}});return +((r.headers.get('content-range')||'').split('/')[1]||0)},
+ async unpost(seed){const t=await token();if(!t||!ses)return;const r=await fetch(SB+'/rest/v1/wall?user_id=eq.'+ses.id+'&'+encodeURIComponent('recipe->>seed')+'=eq.'+encodeURIComponent(String(seed)),{method:'DELETE',headers:{...H(t),'Prefer':'return=minimal'}});if(!r.ok)throw new Error('Could not update wall')},
  async remove(id){const t=await token();const r=await fetch(SB+'/rest/v1/wall?id=eq.'+id,{method:'DELETE',headers:{...H(t),'Prefer':'return=minimal'}});if(!r.ok)throw new Error('Could not remove, try again')}
 };
 window.__uname={
