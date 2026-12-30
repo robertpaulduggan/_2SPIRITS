@@ -1626,6 +1626,8 @@ renderHist();
   await Promise.all(m.map(async it=>{try{const img=capC(trim(await toCanvas(await(await fetch(it.file)).blob())),it.slot==='heads'?760:520);raw[it.slot].push({id:it.file.startsWith('data:')?'x:'+it.slot+':'+it.name:it.file,name:it.name,img})}catch(e){}
     $('hint').textContent=`Loading your parts… ${Math.round(++done/m.length*100)}%`;const bp=$('bootpc');if(bp)bp.textContent=performance.now()-bootT0>1200&&done<m.length?`${Math.round(done/m.length*100)}%`:''}));   /* the intro screen may already be gone on a slow load */
   for(const k in raw){raw[k].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));KIT[k]=['eyes','brows','ears','blush'].includes(k)?group(raw[k]):raw[k]}
+  /* frowns: every smile mouth again, flipped upside down, appended after the existing mouths so saved spirits keep their numbers */
+  {const base=KIT.mouths.slice();KIT.mouths=KIT.mouths.concat(base.map(m=>{const c=mkC(m.img.width,m.img.height),x=c.getContext('2d');x.translate(0,c.height);x.scale(1,-1);x.drawImage(m.img,0,0);return{id:m.id+':frown',name:m.name+' (frown)',img:c}}))}
   $('hint').textContent='';showQ();reveal()}
   catch(e){$('hint').textContent='Your parts could not load. Try reloading the page.';reveal()}})();
 /* fade the page in once the first spirit, the fonts and the logo are ready (never waiting more than 6 seconds) */
